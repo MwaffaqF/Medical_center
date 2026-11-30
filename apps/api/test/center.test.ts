@@ -235,3 +235,45 @@ describe("doctors", () => {
     expect((await call("/api/center/doctors", { method: "POST", cookie: rec, body: json({ nameAr: "x", nameEn: "x" }) })).status).toBe(403);
   });
 });
+
+describe("branding", () => {
+  it("manager sets colours, slogan and images; the website receives them", async () => {
+    const { center, cookie } = await managerSession();
+    const res = await call("/api/center/settings", {
+      method: "PATCH",
+      cookie,
+      body: json({ brandPrimary: "#9AB5C8", brandSecondary: "#4d4d4d", showNameWithLogo: false, taglineEn: "Reflection of Perfection" }),
+    });
+    expect(res.status).toBe(200);
+
+    const bad = await call("/api/center/settings", { method: "PATCH", cookie, body: json({ brandPrimary: "red; background:url(x)" }) });
+    expect(bad.status).toBe(400);
+
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9, 9]);
+    const cover = await call("/api/center/images/cover", { method: "PUT", cookie, body: png, headers: { "content-type": "image/png" } });
+    expect(cover.status).toBe(200);
+    const { url } = (await cover.json()) as { url: string };
+    expect((await call(url)).status).toBe(200);
+    const dark = await call("/api/center/images/logo-dark", { method: "PUT", cookie, body: png, headers: { "content-type": "image/png" } });
+    expect(dark.status).toBe(200);
+    expect((await call("/api/center/images/banner", { method: "PUT", cookie, body: png, headers: { "content-type": "image/png" } })).status).toBe(404);
+
+    const site = (await (await call(`/api/public/${center.slug}/site`)).json()) as { center: Record<string, unknown> };
+    expect(site.center).toMatchObject({
+      brandPrimary: "#9AB5C8",
+      brandSecondary: "#4d4d4d",
+      showNameWithLogo: false,
+      taglineEn: "Reflection of Perfection",
+      coverUrl: url,
+    });
+    expect(site.center.logoDarkUrl).toMatch(/^\/api\/media\//);
+
+    const removed = await call("/api/center/images/cover", { method: "DELETE", cookie, headers: { "content-type": "application/json" } });
+    expect(removed.status).toBe(200);
+    expect((await call(url)).status).toBe(404);
+
+    const rec = await receptionist(center.id);
+    expect((await call("/api/center/settings", { method: "PATCH", cookie: rec, body: json({ brandPrimary: "#000000" }) })).status).toBe(403);
+    expect((await call("/api/center/images/cover", { method: "PUT", cookie: rec, body: png, headers: { "content-type": "image/png" } })).status).toBe(403);
+  });
+});

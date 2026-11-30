@@ -1,3 +1,4 @@
+import { HEX_COLOR } from "./brand";
 import { z } from "zod";
 import { APPOINTMENT_STATUSES, BOOKING_TYPES, CENTER_STATUSES, LOCALES, MESSAGE_TEMPLATE_KEYS, PREFERRED_PERIODS, ROLES } from "./enums";
 import { normalizePhone } from "./phone";
@@ -156,6 +157,12 @@ export const centerSettingsSchema = z
     slotStepMinutes: z.number().int().refine((v) => (SLOT_STEPS as readonly number[]).includes(v), "invalid_step"),
     minLeadMinutes: z.number().int().min(0).max(7 * 24 * 60),
     maxAdvanceDays: z.number().int().min(1).max(180),
+    // Branding (manager): null = default colours.
+    brandPrimary: z.string().regex(HEX_COLOR, "invalid_color").nullable(),
+    brandSecondary: z.string().regex(HEX_COLOR, "invalid_color").nullable(),
+    showNameWithLogo: z.boolean(),
+    taglineAr: optionalText(120),
+    taglineEn: optionalText(120),
   })
   .partial();
 export type CenterSettingsInput = z.input<typeof centerSettingsSchema>;

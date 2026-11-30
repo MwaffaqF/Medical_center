@@ -5,6 +5,7 @@ import type { MessageKey, SessionUser } from "@mc/shared";
 import { api } from "./api";
 import { useRefreshSession, useSetMe } from "./auth";
 import { LanguageSwitch, useI18n } from "./i18n";
+import { BrandStyle } from "./theme";
 
 type NavItem = { to: string; label: MessageKey; end?: boolean };
 
@@ -29,11 +30,40 @@ function navFor(user: SessionUser): NavItem[] {
         { to: "/specialties", label: "nav.specialties" },
         { to: "/staff", label: "nav.staff" },
         { to: "/settings", label: "nav.settings", end: true },
+        { to: "/settings/branding", label: "nav.branding" },
         { to: "/settings/templates", label: "nav.templates" },
       );
     }
   }
   return items;
+}
+
+/** Header logo and name: the center's own branding inside a center, the product's otherwise. */
+function Brand({ inCenter }: { inCenter: boolean }) {
+  const { t, pick } = useI18n();
+  const settings = useQuery({ queryKey: ["center", "settings"], queryFn: api.center.settings, enabled: inCenter });
+  const center = inCenter ? settings.data?.center : undefined;
+  if (!center) {
+    return (
+      <>
+        <BrandStyle enabled={false} />
+        <img src="/icon.svg" alt="" className="size-8" />
+        <span className="font-semibold">{t("app.name")}</span>
+      </>
+    );
+  }
+  const name = pick(center.nameAr, center.nameEn);
+  return (
+    <>
+      <BrandStyle enabled />
+      {center.logoUrl ? (
+        <img src={center.logoUrl} alt={center.showNameWithLogo ? "" : name} className="h-8 w-auto max-w-40 object-contain" />
+      ) : (
+        <img src="/icon.svg" alt="" className="size-8" />
+      )}
+      {(!center.logoUrl || center.showNameWithLogo) && <span className="truncate font-semibold">{name}</span>}
+    </>
+  );
 }
 
 export function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
@@ -69,8 +99,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
                 <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <img src="/icon.svg" alt="" className="size-8" />
-            <span className="font-semibold">{t("app.name")}</span>
+            <Brand inCenter={user.role !== "super_admin" || !!user.supportCenterId} />
           </div>
           <div className="flex items-center gap-1">
             <span className="hidden text-sm text-slate-500 sm:inline">{user.name}</span>

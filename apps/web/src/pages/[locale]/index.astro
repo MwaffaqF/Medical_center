@@ -19,6 +19,7 @@ const about = pick(locale, center.aboutAr, center.aboutEn);
 const hours = pick(locale, center.openingHoursAr, center.openingHoursEn);
 const address = pick(locale, center.addressAr, center.addressEn);
 const featured = doctors.slice(0, 6);
+const tagline = pick(locale, center.taglineAr, center.taglineEn);
 const faqs = [1, 2, 3, 4, 5, 6] as const;
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 ---
@@ -31,9 +32,9 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
       <div>
         <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-brand-800 ring-1 ring-brand-200">
           <Icon name="stethoscope" class="size-4" />
-          {t(locale, "hero.kicker")}
+          {tagline ? pick(locale, center.nameAr, center.nameEn) : t(locale, "hero.kicker")}
         </p>
-        <h1 class="text-3xl font-extrabold leading-tight sm:text-5xl">{t(locale, "hero.title")}</h1>
+        <h1 class="text-3xl font-extrabold leading-tight text-accent-900 sm:text-5xl">{tagline || t(locale, "hero.title")}</h1>
         <p class="mt-4 max-w-xl text-lg text-slate-600">{t(locale, "hero.subtitle")}</p>
         <div class="mt-8 flex flex-wrap gap-3">
           {
@@ -66,6 +67,16 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
       </div>
 
       <div class="grid grid-cols-2 gap-3">
+        {
+          center.coverUrl && (
+            <img
+              src={center.coverUrl}
+              alt={pick(locale, center.nameAr, center.nameEn)}
+              class="col-span-2 aspect-[16/7] w-full rounded-2xl object-cover shadow-sm ring-1 ring-slate-200"
+              fetchpriority="high"
+            />
+          )
+        }
         <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
           <p class="text-4xl font-extrabold text-brand-700">{specialties.length}</p>
           <p class="mt-1 text-sm text-slate-600">{t(locale, "stats.specialties")}</p>

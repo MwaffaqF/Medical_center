@@ -12,6 +12,7 @@ import { CentersPage } from "./pages/admin/Centers";
 import { AccountPasswordPage, ForcedPasswordPage } from "./pages/auth/ChangePassword";
 import { MfaPage } from "./pages/auth/Mfa";
 import { AppointmentPage } from "./pages/center/AppointmentPage";
+import { BrandingPage } from "./pages/center/Branding";
 import { AvailabilityPage } from "./pages/center/Availability";
 import { CalendarPage } from "./pages/center/Calendar";
 import { DoctorEditPage } from "./pages/center/DoctorEdit";
@@ -84,6 +85,7 @@ function AppRoutes({ user }: { user: SessionUser }) {
           <Route path="/specialties" element={<SpecialtiesPage />} />
           <Route path="/staff" element={<StaffPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/branding" element={<BrandingPage />} />
           <Route path="/settings/templates" element={<TemplatesPage />} />
         </>
       )}

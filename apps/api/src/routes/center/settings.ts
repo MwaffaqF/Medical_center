@@ -35,6 +35,30 @@ export const settingsRoutes = new Hono<AppEnv>()
     return c.json({ logoUrl });
   })
 
+  /** Branding images: the dark-background logo and the website cover (spec §11.10). */
+  .put("/images/:kind", requireAuth("manager"), async (c) => {
+    const field = imageField(c.req.param("kind"));
+    const db = c.get("db");
+    const id = centerOf(c);
+    const existing = await db.query.centers.findFirst({ where: eq(centers.id, id) });
+    const url = await storeImage(c, `c/${id}/${c.req.param("kind")}`);
+    await db.update(centers).set({ [field]: url }).where(eq(centers.id, id));
+    await deleteMedia(c, existing?.[field] ?? null);
+    await audit(c, { entity: "center", entityId: id, action: `update_${field}` });
+    return c.json({ url });
+  })
+
+  .delete("/images/:kind", requireAuth("manager"), async (c) => {
+    const field = imageField(c.req.param("kind"));
+    const db = c.get("db");
+    const id = centerOf(c);
+    const existing = await db.query.centers.findFirst({ where: eq(centers.id, id) });
+    await db.update(centers).set({ [field]: null }).where(eq(centers.id, id));
+    await deleteMedia(c, existing?.[field] ?? null);
+    await audit(c, { entity: "center", entityId: id, action: `remove_${field}` });
+    return c.json({ ok: true });
+  })
+
   .get("/templates", requireAuth(), async (c) => {
     const templates = await c.get("db").query.messageTemplates.findMany({ where: eq(messageTemplates.centerId, centerOf(c)) });
     return c.json({ templates });
@@ -59,3 +83,9 @@ export const settingsRoutes = new Hono<AppEnv>()
     const rows = await db.query.messageTemplates.findMany({ where: and(eq(messageTemplates.centerId, centerId)) });
     return c.json({ templates: rows });
   });
+
+const IMAGE_FIELDS = { logo: "logoUrl", "logo-dark": "logoDarkUrl", cover: "coverUrl" } as const;
+function imageField(kind: string): (typeof IMAGE_FIELDS)[keyof typeof IMAGE_FIELDS] {
+  if (!(kind in IMAGE_FIELDS)) throw new ApiError(404, "not_found");
+  return IMAGE_FIELDS[kind as keyof typeof IMAGE_FIELDS];
+}

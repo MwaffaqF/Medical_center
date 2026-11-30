@@ -8,6 +8,13 @@ export type Center = {
   nameAr: string;
   nameEn: string;
   logoUrl: string | null;
+  logoDarkUrl: string | null;
+  coverUrl: string | null;
+  brandPrimary: string | null;
+  brandSecondary: string | null;
+  showNameWithLogo: boolean;
+  taglineAr: string | null;
+  taglineEn: string | null;
   phone: string | null;
   whatsappPhone: string | null;
   addressAr: string | null;
