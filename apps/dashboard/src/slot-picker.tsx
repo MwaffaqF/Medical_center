@@ -86,7 +86,7 @@ export function SlotPicker({
                   selected
                     ? "bg-brand-700 text-white ring-brand-700"
                     : n
-                      ? "bg-white ring-slate-300 hover:bg-slate-50"
+                      ? "bg-surface ring-slate-300 hover:bg-slate-50"
                       : "bg-slate-50 text-slate-400 ring-slate-200"
                 }`}
               >
@@ -129,7 +129,7 @@ export function SlotPicker({
                     onChange({ startAt: s.startAt, override: false });
                   }}
                   className={`rounded-lg px-3 py-2 text-sm font-medium tabular-nums ring-1 ${
-                    selected ? "bg-brand-700 text-white ring-brand-700" : "bg-white ring-slate-300 hover:bg-brand-50"
+                    selected ? "bg-brand-700 text-white ring-brand-700" : "bg-surface ring-slate-300 hover:bg-brand-50"
                   }`}
                 >
                   {when.clock(s.time)}

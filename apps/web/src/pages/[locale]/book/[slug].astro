@@ -30,7 +30,7 @@ const config = {
   messages: clientMessages(locale),
   services: doctor.services.map((s) => ({ bookingType: s.bookingType, durationMinutes: s.durationMinutes, price: s.price })),
 };
-const inputClass = "w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 aria-invalid:border-red-400";
+const inputClass = "w-full rounded-xl border border-slate-300 bg-surface px-3 py-3 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 aria-invalid:border-red-400";
 const label = "mb-1 block text-sm font-medium";
 const consentHtml = t(locale, "book.consent", {
   link: `<a href="/${locale}/privacy" target="_blank" class="font-medium text-brand-700 underline">${t(locale, "book.consentLink")}</a>`,

@@ -68,11 +68,11 @@ export const STATUS_TONE: Record<AppointmentStatus, "amber" | "brand" | "green" 
 /** Card colours for the calendar, matching the badge tones (used with `border-s-4`). */
 export const STATUS_CARD: Record<AppointmentStatus, string> = {
   pending: "bg-amber-100 border-amber-500 text-amber-950",
-  confirmed: "bg-white border-brand-600 text-slate-900 shadow-sm",
+  confirmed: "bg-surface border-brand-600 text-slate-900 shadow-sm",
   checked_in: "bg-emerald-100 border-emerald-600 text-emerald-950",
   completed: "bg-slate-100 border-slate-400 text-slate-600",
   no_show: "bg-red-50 border-red-500 text-red-900",
-  cancelled: "bg-white/80 border-slate-300 text-slate-400 line-through",
+  cancelled: "bg-surface/80 border-slate-300 text-slate-400 line-through",
 };
 
 export function StatusBadge({ status }: { status: AppointmentStatus }) {

@@ -17,7 +17,7 @@ const specialty = site.specialties.find((s) => s.slug === specialtySlug);
 const doctors = site.doctors.filter(
   (d) => (!specialty || d.specialtyIds.includes(specialty.id)) && (gender !== "male" && gender !== "female" ? true : d.gender === gender),
 );
-const selectClass = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base";
+const selectClass = "w-full rounded-xl border border-slate-300 bg-surface px-3 py-2.5 text-base";
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 ---
 

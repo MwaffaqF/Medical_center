@@ -41,7 +41,7 @@ export function SpecialtiesPage() {
               <button
                 type="button"
                 onClick={() => setEditing(s)}
-                className="block w-full rounded-2xl bg-white p-4 text-start ring-1 ring-slate-200 transition hover:ring-brand-600"
+                className="block w-full rounded-2xl bg-surface p-4 text-start ring-1 ring-slate-200 transition hover:ring-brand-600"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>

@@ -5,3 +5,4 @@ export * from "./time";
 export * from "./slots";
 export * from "./appointments";
 export * from "./i18n/index";
+export * from "./brand";

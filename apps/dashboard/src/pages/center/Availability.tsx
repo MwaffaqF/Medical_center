@@ -152,7 +152,7 @@ function DayRow({ date, today, doctor, sessions }: { date: string; today: string
   const past = date < today;
 
   return (
-    <li className={`rounded-2xl bg-white p-4 ring-1 ${date === today ? "ring-brand-600" : "ring-slate-200"} ${past ? "opacity-60" : ""}`}>
+    <li className={`rounded-2xl bg-surface p-4 ring-1 ${date === today ? "ring-brand-600" : "ring-slate-200"} ${past ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
         <div className="w-28 shrink-0">
           <p className="font-semibold">{labels.weekday(date)}</p>

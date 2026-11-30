@@ -46,6 +46,15 @@ export const centers = sqliteTable(
     nameAr: text("name_ar").notNull(),
     nameEn: text("name_en").notNull(),
     logoUrl: text("logo_url"),
+    /** Branding (spec §11.10): optional logo for dark backgrounds, cover image, colours, slogan. */
+    logoDarkUrl: text("logo_dark_url"),
+    coverUrl: text("cover_url"),
+    brandPrimary: text("brand_primary"),
+    brandSecondary: text("brand_secondary"),
+    /** Show the center name next to the logo (off when the logo already contains the name). */
+    showNameWithLogo: integer("show_name_with_logo", { mode: "boolean" }).notNull().default(true),
+    taglineAr: text("tagline_ar"),
+    taglineEn: text("tagline_en"),
     phone: text("phone"),
     whatsappPhone: text("whatsapp_phone"),
     addressAr: text("address_ar"),

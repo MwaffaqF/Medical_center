@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { SLOT_STEPS } from "@mc/shared";
 import { api } from "../../api";
 import { useI18n } from "../../i18n";
-import { resizeImage } from "../../image";
 import type { Center } from "../../types";
 import {
   Alert,
@@ -32,7 +31,6 @@ export function SettingsPage() {
     <>
       <PageHeader title={t("settings.title")} />
       <div className="space-y-6">
-        <LogoCard center={settings.data.center} />
         <SettingsForm center={settings.data.center} />
       </div>
     </>
@@ -182,48 +180,3 @@ function SettingsForm({ center }: { center: Center }) {
   );
 }
 
-function LogoCard({ center }: { center: Center }) {
-  const { t } = useI18n();
-  const qc = useQueryClient();
-  const errorText = useErrorText();
-  const input = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState<string | null>(null);
-  const upload = useMutation({
-    mutationFn: async (file: File) => api.center.uploadLogo(await resizeImage(file, 512)),
-    onSuccess: () => {
-      setError(null);
-      return qc.invalidateQueries({ queryKey: KEY });
-    },
-    onError: (e) => setError(errorText(e).message),
-  });
-  return (
-    <Card title={t("settings.logo")}>
-      <div className="flex flex-wrap items-center gap-4">
-        {center.logoUrl ? (
-          <img src={center.logoUrl} alt="" className="size-20 rounded-xl object-contain ring-1 ring-slate-200" />
-        ) : (
-          <img src="/icon.svg" alt="" className="size-20 opacity-40" />
-        )}
-        <input
-          ref={input}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) upload.mutate(file);
-            e.target.value = "";
-          }}
-        />
-        <Button variant="secondary" busy={upload.isPending} onClick={() => input.current?.click()}>
-          {t("settings.uploadLogo")}
-        </Button>
-      </div>
-      {error && (
-        <div className="mt-3">
-          <Alert>{error}</Alert>
-        </div>
-      )}
-    </Card>
-  );
-}

@@ -53,7 +53,7 @@ export function PageHeader({ title, back, actions }: { title: string; back?: str
 
 export function Card({ title, actions, children, className = "" }: { title?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 ${className}`}>
+    <section className={`rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 ${className}`}>
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-lg font-semibold">{title}</h2>}
@@ -80,8 +80,8 @@ export function Button({ variant = "primary", busy, disabled, className = "", ch
   const { t } = useI18n();
   const styles = {
     primary: "bg-brand-700 text-white hover:bg-brand-800",
-    secondary: "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50",
-    danger: "bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50",
+    secondary: "bg-surface text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50",
+    danger: "bg-surface text-red-700 ring-1 ring-red-200 hover:bg-red-50",
     ghost: "text-brand-700 hover:bg-brand-50",
   }[variant];
   return (
@@ -244,7 +244,7 @@ export function TemporaryPassword({ password }: { password: string }) {
     <div className="space-y-2 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
       <p className="text-sm font-medium text-amber-900">{t("password.temporary")}</p>
       <div className="flex items-center gap-2">
-        <code dir="ltr" className="flex-1 rounded-md bg-white px-3 py-2 font-mono text-lg tracking-wider">
+        <code dir="ltr" className="flex-1 rounded-md bg-surface px-3 py-2 font-mono text-lg tracking-wider">
           {password}
         </code>
         <Button

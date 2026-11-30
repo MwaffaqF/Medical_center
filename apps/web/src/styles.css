@@ -1,15 +1,35 @@
 @import "tailwindcss";
+@import "../../../packages/shared/src/theme-dark.css";
 
 @theme {
   /* System fonts only: fast on slow mobile connections, no third-party requests. */
   --font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+  /* Brand (primary) and accent (secondary) colours. Defaults: teal and slate.
+     A center's own colours replace these on each page (see layouts/Base.astro). */
+  --color-surface: #ffffff;
+  --color-page: #f8fafc;
   --color-brand-50: #f0fdfa;
   --color-brand-100: #ccfbf1;
   --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
   --color-brand-600: #0d9488;
   --color-brand-700: #0f766e;
   --color-brand-800: #115e59;
   --color-brand-900: #134e4a;
+  --color-brand-950: #042f2e;
+  --color-accent-50: #f8fafc;
+  --color-accent-100: #f1f5f9;
+  --color-accent-200: #e2e8f0;
+  --color-accent-300: #cbd5e1;
+  --color-accent-400: #94a3b8;
+  --color-accent-500: #64748b;
+  --color-accent-600: #475569;
+  --color-accent-700: #334155;
+  --color-accent-800: #1e293b;
+  --color-accent-900: #0f172a;
+  --color-accent-950: #020617;
 }
 
 html {

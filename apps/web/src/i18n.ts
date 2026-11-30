@@ -10,6 +10,7 @@ const en = {
   "nav.contact": "Contact",
   "nav.book": "Book now",
   "nav.menu": "Menu",
+  "nav.theme": "Switch light / dark",
   "nav.switch": "العربية",
   "nav.skip": "Skip to content",
 
@@ -183,6 +184,7 @@ const ar: Record<WebKey, string> = {
   "nav.contact": "تواصل معنا",
   "nav.book": "احجز الآن",
   "nav.menu": "القائمة",
+  "nav.theme": "التبديل بين الوضع الفاتح والداكن",
   "nav.switch": "English",
   "nav.skip": "انتقل إلى المحتوى",
 
