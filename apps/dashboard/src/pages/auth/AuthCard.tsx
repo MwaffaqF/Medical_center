@@ -30,7 +30,7 @@ export function AuthCard({ title, children, showLogout = true }: { title: string
           )}
           <LanguageSwitch />
         </div>
-        <div className="space-y-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <div className="space-y-4 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-slate-200">
           <div className="flex items-center gap-3">
             <img src="/icon.svg" alt="" className="size-10" />
             <div>

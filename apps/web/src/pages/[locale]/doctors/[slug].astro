@@ -41,7 +41,7 @@ const jsonLd = {
 
 <Base locale={locale} site={site} title={name} description={title || bio.slice(0, 150) || undefined}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <section class="bg-gradient-to-b from-brand-50 to-white">
+  <section class="bg-gradient-to-b from-brand-50 to-surface">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-12 text-center sm:flex-row sm:text-start">
       <DoctorAvatar url={doctor.photoUrl} name={name} size="size-36" eager />
       <div class="min-w-0">
@@ -72,7 +72,7 @@ const jsonLd = {
     <div class="space-y-6">
       {
         bio && (
-          <section class="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+          <section class="rounded-2xl bg-surface p-6 ring-1 ring-slate-200">
             <h2 class="mb-3 text-lg font-semibold">{t(locale, "doctors.about")}</h2>
             <p class="whitespace-pre-line leading-relaxed text-slate-700">{bio}</p>
           </section>
@@ -80,7 +80,7 @@ const jsonLd = {
       }
       {
         qualifications && (
-          <section class="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+          <section class="rounded-2xl bg-surface p-6 ring-1 ring-slate-200">
             <h2 class="mb-3 text-lg font-semibold">{t(locale, "doctors.qualifications")}</h2>
             <p class="whitespace-pre-line leading-relaxed text-slate-700">{qualifications}</p>
           </section>
@@ -88,7 +88,7 @@ const jsonLd = {
       }
       {
         (languages.length > 0 || doctor.yearsExperience) && (
-          <section class="flex flex-wrap gap-x-8 gap-y-3 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+          <section class="flex flex-wrap gap-x-8 gap-y-3 rounded-2xl bg-surface p-6 ring-1 ring-slate-200">
             {doctor.yearsExperience ? <p class="font-medium">{t(locale, "doctors.experience", { n: doctor.yearsExperience })}</p> : null}
             {languages.length > 0 && (
               <p>
@@ -101,7 +101,7 @@ const jsonLd = {
       }
     </div>
 
-    <aside class="h-fit rounded-2xl bg-white p-6 ring-1 ring-slate-200 lg:sticky lg:top-24">
+    <aside class="h-fit rounded-2xl bg-surface p-6 ring-1 ring-slate-200 lg:sticky lg:top-24">
       <h2 class="mb-4 text-lg font-semibold">{t(locale, "doctors.services")}</h2>
       {
         doctor.services.length ? (

@@ -122,6 +122,50 @@ export function isLightColor(hex: string): boolean {
   return contrast(hex, "#ffffff") < 3;
 }
 
+/** Lightness of each shade in dark mode: tints become dark, text shades become light. */
+const DARK_STEPS: Record<Shade, { l: number; c: number }> = {
+  50: { l: 0.25, c: 0.35 },
+  100: { l: 0.29, c: 0.45 },
+  200: { l: 0.37, c: 0.6 },
+  300: { l: 0.45, c: 0.75 },
+  400: { l: 0.53, c: 0.9 },
+  500: { l: 0.57, c: 1 },
+  // Backgrounds with white text (buttons, coloured bands) stay mid-dark…
+  600: { l: 0.55, c: 1 },
+  700: { l: 0.5, c: 0.95 },
+  800: { l: 0.45, c: 0.85 },
+  900: { l: 0.4, c: 0.75 },
+  950: { l: 0.34, c: 0.6 },
+};
+/** …and text in the brand colour becomes this light shade in dark mode. */
+const DARK_TEXT_L = 0.83;
+
+/** The dark-mode shade scale for a colour. */
+export function brandScaleDark(hex: string | null | undefined, fallback = DEFAULT_PRIMARY): Scale {
+  const source = hex && HEX_COLOR.test(hex) ? hex : fallback;
+  const { c, h } = rgbToOklch(hexToRgb(source));
+  const chroma = Math.min(c, 0.2);
+  const scale = {} as Scale;
+  for (const shade of SHADES) scale[shade] = fit(DARK_STEPS[shade].l, chroma * DARK_STEPS[shade].c, h);
+  return scale;
+}
+
+/**
+ * The page's colour rules for a center: its own colours (light mode, only if chosen)
+ * and the dark-mode brand shades (always, so dark mode works with the defaults too).
+ * Dark mode is the `dark` class on <html>.
+ */
+export function brandCss(primary: string | null | undefined, secondary: string | null | undefined): string {
+  const light = primary || secondary ? `:root:root{${brandCssVars(primary, secondary)}}` : "";
+  const dark = brandScaleDark(primary, DEFAULT_PRIMARY);
+  const source = primary && HEX_COLOR.test(primary) ? primary : DEFAULT_PRIMARY;
+  const { c, h } = rgbToOklch(hexToRgb(source));
+  const text = fit(DARK_TEXT_L, Math.min(c, 0.2) * 0.6, h);
+  // Any text in the brand colour (links, labels, hover states) is lightened on dark backgrounds.
+  return `${light}:root:root.dark{${SHADES.map((n) => `--color-brand-${n}:${dark[n]};`).join("")}}` +
+    `:root.dark :is([class*=" text-brand-"],[class^="text-brand-"],[class*=":text-brand-"]){color:${text}}`;
+}
+
 /**
  * CSS custom properties for a center's brand: `--color-brand-*` (primary) and
  * `--color-accent-*` (secondary). Used by the dashboard and the website.

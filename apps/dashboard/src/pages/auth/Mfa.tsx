@@ -43,7 +43,7 @@ export function MfaPage({ setup }: { setup: boolean }) {
         {setup && start.data && (
           <div className="space-y-3">
             <div
-              className="mx-auto w-48 rounded-lg bg-white p-2 ring-1 ring-slate-200"
+              className="mx-auto w-48 rounded-lg bg-surface p-2 ring-1 ring-slate-200"
               // SVG generated locally from our own otpauth URI; no user-controlled markup.
               dangerouslySetInnerHTML={{ __html: renderSVG(start.data.otpauthUri, { border: 1 }) }}
             />

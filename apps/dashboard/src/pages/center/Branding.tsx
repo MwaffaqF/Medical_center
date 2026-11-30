@@ -4,7 +4,7 @@ import { HEX_COLOR, isLightColor } from "@mc/shared";
 import { api } from "../../api";
 import { useI18n } from "../../i18n";
 import { resizeImage } from "../../image";
-import { brandVars } from "../../theme";
+import { brandVars, useIsDark } from "../../theme";
 import type { Center } from "../../types";
 import { Alert, Button, Card, Grid2, Loading, PageHeader, TextField, Toggle, useErrorText, useFlash } from "../../ui";
 
@@ -61,6 +61,7 @@ function BrandForm({ center }: { center: Center }) {
   const err = save.error ? errorText(save.error) : null;
   const name = pick(center.nameAr, center.nameEn);
   const tagline = pick(taglineAr, taglineEn);
+  const dark = useIsDark();
 
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-2">
@@ -94,8 +95,8 @@ function BrandForm({ center }: { center: Center }) {
 
       {/* Live preview: the same classes as the real screens, with the chosen colours. */}
       <Card title={t("branding.preview")}>
-        <div style={brandVars(primary, secondary)} className="overflow-hidden rounded-xl ring-1 ring-slate-200">
-          <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-3">
+        <div style={brandVars(primary, secondary, dark)} className="overflow-hidden rounded-xl ring-1 ring-slate-200">
+          <div className="flex items-center gap-2 border-b border-slate-200 bg-surface px-4 py-3">
             {center.logoUrl ? (
               <img src={center.logoUrl} alt="" className="h-8 w-auto max-w-40 object-contain" />
             ) : (
@@ -103,11 +104,11 @@ function BrandForm({ center }: { center: Center }) {
             )}
             {(!center.logoUrl || showName) && <span className="truncate font-semibold">{name}</span>}
           </div>
-          <div className="space-y-4 bg-gradient-to-b from-brand-50 to-white p-4">
+          <div className="space-y-4 bg-gradient-to-b from-brand-50 to-surface p-4">
             <p className="text-xl font-extrabold text-accent-800">{tagline || t("branding.previewTitle")}</p>
             <div className="flex flex-wrap gap-2">
               <span className="rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white">{t("branding.previewButton")}</span>
-              <span className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200">
+              <span className="rounded-xl bg-surface px-4 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200">
                 {t("branding.previewSecondary")}
               </span>
             </div>
@@ -141,7 +142,7 @@ function ColorField({ label, hint, value, onChange }: { label: string; hint: str
             onChange(e.target.value);
             setText(e.target.value);
           }}
-          className="h-10 w-14 cursor-pointer rounded-lg border border-slate-300 bg-white p-1"
+          className="h-10 w-14 cursor-pointer rounded-lg border border-slate-300 bg-surface p-1"
         />
         <input
           id={id}
@@ -209,7 +210,7 @@ function ImageSlot({
       <p className="mb-1 text-sm font-medium">{label}</p>
       <div
         className={`flex items-center justify-center overflow-hidden rounded-xl ring-1 ring-slate-200 ${wide ? "aspect-[16/7]" : "h-32"} ${
-          dark ? "bg-slate-800" : "bg-[repeating-conic-gradient(#f1f5f9_0_25%,#fff_0_50%)] bg-[length:16px_16px]"
+          dark ? "bg-slate-800" : "bg-[repeating-conic-gradient(var(--color-slate-100)_0_25%,var(--color-surface)_0_50%)] bg-[length:16px_16px]"
         }`}
       >
         {url ? (

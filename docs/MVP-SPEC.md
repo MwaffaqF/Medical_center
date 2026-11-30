@@ -279,6 +279,7 @@ Create, edit, reorder and deactivate.
 - WhatsApp message templates (Arabic and English) with placeholders.
 - Staff users: invite, set role, deactivate, reset password.
 - **Branding** (manager): primary and secondary colours (a full shade scale is generated from each; the button shade always keeps white text readable), logo, optional logo for dark backgrounds, website cover image, a slogan shown as the website's main title, and whether the name is shown next to the logo. Applied to the website (on the server, no flash of default colours) and the dashboard. Status colours (pending, cancelled…) never change.
+- **Light / dark mode**: each staff member chooses Automatic (follows the device), Light or Dark in the dashboard header, remembered on that device. The website follows the visitor's phone setting, with a switch in the header. Dark mode swaps the shared colour palette (one stylesheet for both apps) and uses the light version of the logo when the center uploaded one, otherwise the logo on a small light plate.
 
 ### 11.11 Reports
 - **Daily cash report**: total cash received by date, broken down by receptionist and by doctor, plus a list of payments. Printable. A manager can "close the day", after which payments are locked.

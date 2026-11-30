@@ -426,5 +426,8 @@
   "branding.upload": "Upload",
   "branding.replace": "Replace",
   "branding.remove": "Remove",
-  "field.invalid_color": "Use a colour like #1a7f6e"
+  "field.invalid_color": "Use a colour like #1a7f6e",
+  "theme.auto": "Theme: automatic (follows the device)",
+  "theme.light": "Theme: light",
+  "theme.dark": "Theme: dark"
 }

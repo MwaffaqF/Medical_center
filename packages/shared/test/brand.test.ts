@@ -41,3 +41,23 @@ describe("brand colours", () => {
     expect(css.split(";").filter(Boolean)).toHaveLength(SHADES.length * 2);
   });
 });
+
+describe("dark mode brand colours", () => {
+  it("turns tints dark and text shades light", async () => {
+    const { brandScaleDark } = await import("../src/brand");
+    const d = brandScaleDark("#9ab5c8");
+    expect(contrast(d[50], "#000000")).toBeLessThan(3);
+    // Buttons keep white text readable in dark mode too.
+    expect(contrast(d[700], "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("always includes dark-mode rules, and light rules only for chosen colours", async () => {
+    const { brandCss } = await import("../src/brand");
+    expect(brandCss(null, null)).not.toContain(":root:root{");
+    expect(brandCss(null, null)).toContain(":root:root.dark{--color-brand-50:");
+    expect(brandCss("#9ab5c8", null)).toContain(":root:root{--color-brand-50:");
+    // Brand-coloured text is lightened in dark mode.
+    const light = /\{color:(#[0-9a-f]{6})\}/.exec(brandCss("#9ab5c8", null))![1]!;
+    expect(contrast(light, "#111a2c")).toBeGreaterThanOrEqual(7);
+  });
+});

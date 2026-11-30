@@ -1,10 +1,13 @@
 @import "tailwindcss";
+@import "../../../packages/shared/src/theme-dark.css";
 
 @theme {
   /* System fonts only: no external font downloads on slow connections. */
   --font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
   /* Brand (primary) and accent (secondary) colours. Defaults: teal and slate.
      A center's own colours replace these at runtime (see theme.tsx, Settings → Branding). */
+  --color-surface: #ffffff;
+  --color-page: #f8fafc;
   --color-brand-50: #f0fdfa;
   --color-brand-100: #ccfbf1;
   --color-brand-200: #99f6e4;
@@ -31,6 +34,6 @@
 
 html,
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--color-page);
+  color: var(--color-slate-900);
 }

@@ -1,0 +1,80 @@
+/*
+ * Dark mode for the dashboard and the website (imported by both stylesheets).
+ *
+ * Instead of a dark: variant on every element, dark mode swaps the colour palette the
+ * screens already use: neutral greys flip (light backgrounds become dark, dark text
+ * becomes light), and status colours keep their meaning with dark tints and light text.
+ * Dark mode is the `dark` class on <html>; the brand shades for dark mode are written
+ * by brandCss() in brand.ts.
+ */
+
+/* `dark:` utilities, for the few places that need them (e.g. which logo to show). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-surface: #111a2c;
+  --color-page: #0b1120;
+
+  --color-slate-50: #162033;
+  --color-slate-100: #1d2940;
+  --color-slate-200: #2a3850;
+  --color-slate-300: #3a4a64;
+  --color-slate-400: #6b7a90;
+  --color-slate-500: #96a3b6;
+  --color-slate-600: #aeb9c9;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-slate-950: #f8fafc;
+
+  /* Status colours: tints for backgrounds, light shades for text. */
+  --color-amber-50: #3b2508;
+  --color-amber-100: #4a2f0b;
+  --color-amber-200: #7a4b10;
+  --color-amber-300: #a16207;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --color-amber-950: #fffbeb;
+
+  --color-emerald-50: #0c2f25;
+  --color-emerald-100: #0f3b2e;
+  --color-emerald-200: #14573f;
+  --color-emerald-300: #047857;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #d1fae5;
+  --color-emerald-950: #ecfdf5;
+
+  --color-red-50: #3a1416;
+  --color-red-100: #4a1a1c;
+  --color-red-200: #7f1d1d;
+  --color-red-300: #b91c1c;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+  --color-red-950: #fef2f2;
+
+  --color-sky-50: #0b2a3f;
+  --color-sky-100: #0c344d;
+  --color-sky-200: #0c4a6e;
+  --color-sky-300: #0369a1;
+  --color-sky-700: #7dd3fc;
+  --color-sky-800: #bae6fd;
+  --color-sky-900: #e0f2fe;
+  --color-sky-950: #f0f9ff;
+}
+
+/* Headings and other text in the secondary colour: light on dark backgrounds.
+   (Backgrounds in the secondary colour, like the website footer, stay as chosen.) */
+:root.dark :is([class*=" text-accent-"], [class^="text-accent-"]) {
+  color: var(--color-slate-900);
+}
+:root.dark footer :is([class*=" text-accent-"], [class^="text-accent-"]) {
+  color: inherit;
+}

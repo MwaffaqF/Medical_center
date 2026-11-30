@@ -37,7 +37,7 @@ export function CentersPage() {
             [t("stats.activeUsers"), stats.data.activeUsers],
             [t("stats.recentLogins"), stats.data.usersSignedInLast7Days],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+            <div key={String(label)} className="rounded-2xl bg-surface p-4 ring-1 ring-slate-200">
               <p className="text-sm text-slate-500">{label}</p>
               <p className="mt-1 text-2xl font-semibold">{fmt.number(Number(value))}</p>
             </div>
@@ -55,7 +55,7 @@ export function CentersPage() {
             <li key={c.id}>
               <Link
                 to={`/admin/centers/${c.id}`}
-                className="block rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition hover:ring-brand-600"
+                className="block rounded-2xl bg-surface p-4 ring-1 ring-slate-200 transition hover:ring-brand-600"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">

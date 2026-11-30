@@ -34,7 +34,7 @@ export function DoctorsPage() {
             const offered = d.services.filter((s) => s.isActive);
             return (
               <li key={d.id}>
-                <Link to={`/doctors/${d.id}`} className="flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition hover:ring-brand-600">
+                <Link to={`/doctors/${d.id}`} className="flex gap-3 rounded-2xl bg-surface p-4 ring-1 ring-slate-200 transition hover:ring-brand-600">
                   <Avatar url={d.photoUrl} name={pick(d.nameAr, d.nameEn)} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">

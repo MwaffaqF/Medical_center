@@ -16,7 +16,7 @@ const spec = specialties.find((s) => s.id === doctor.primarySpecialtyId);
 const visit = doctor.services.find((s) => s.bookingType === "visit") ?? doctor.services[0];
 ---
 
-<article class="flex flex-col rounded-2xl bg-white p-5 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-brand-200">
+<article class="flex flex-col rounded-2xl bg-surface p-5 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-brand-200">
   <a href={`/${locale}/doctors/${doctor.slug}`} class="flex items-center gap-4">
     <Avatar url={doctor.photoUrl} name={name} size="size-20" />
     <div class="min-w-0">

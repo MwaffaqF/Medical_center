@@ -62,7 +62,7 @@ function RequestsBanner({ count }: { count: number }) {
   return (
     <div
       className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 ring-1 ${
-        count ? "bg-sky-50 text-sky-950 ring-sky-200" : "bg-white text-slate-500 ring-slate-200"
+        count ? "bg-sky-50 text-sky-950 ring-sky-200" : "bg-surface text-slate-500 ring-slate-200"
       }`}
     >
       <span className="font-medium">{count ? t("today.requests", { n: count }) : t("today.requestsNone")}</span>

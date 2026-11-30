@@ -52,7 +52,7 @@ export function PatientsPage() {
       ) : !patients.data?.patients.length ? (
         <Empty />
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-2xl bg-white ring-1 ring-slate-200">
+        <ul className="divide-y divide-slate-100 rounded-2xl bg-surface ring-1 ring-slate-200">
           {patients.data.patients.map((p) => (
             <li key={p.id}>
               <Link to={`/patients/${p.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-slate-50">

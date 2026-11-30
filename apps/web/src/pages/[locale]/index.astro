@@ -26,11 +26,11 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
 
 <Base locale={locale} site={site}>
   <!-- ============ Hero ============ -->
-  <section class="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
+  <section class="relative overflow-hidden bg-gradient-to-b from-brand-50 via-surface to-surface">
     <div class="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full bg-brand-100/60 blur-3xl"></div>
     <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr]">
       <div>
-        <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-brand-800 ring-1 ring-brand-200">
+        <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-sm font-medium text-brand-800 ring-1 ring-brand-200">
           <Icon name="stethoscope" class="size-4" />
           {tagline ? pick(locale, center.nameAr, center.nameEn) : t(locale, "hero.kicker")}
         </p>
@@ -47,7 +47,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
           }
           {
             whatsapp && (
-              <a href={whatsapp} rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-base font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50">
+              <a href={whatsapp} rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-surface px-6 py-3.5 text-base font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50">
                 <Icon name="whatsapp" class="size-5 text-[#25D366]" />
                 {t(locale, "hero.whatsapp")}
               </a>
@@ -77,11 +77,11 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
             />
           )
         }
-        <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <div class="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
           <p class="text-4xl font-extrabold text-brand-700">{specialties.length}</p>
           <p class="mt-1 text-sm text-slate-600">{t(locale, "stats.specialties")}</p>
         </div>
-        <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <div class="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
           <p class="text-4xl font-extrabold text-brand-700">{doctors.length}</p>
           <p class="mt-1 text-sm text-slate-600">{t(locale, "stats.doctors")}</p>
         </div>
@@ -149,7 +149,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     <ol class="grid gap-4 sm:grid-cols-3">
       {
         ([1, 2, 3] as const).map((n) => (
-          <li class="relative rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <li class="relative rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
             <span class="flex size-10 items-center justify-center rounded-full bg-brand-700 text-lg font-bold text-white">{n}</span>
             <p class="mt-3 font-semibold">{t(locale, `how.step${n}`)}</p>
             <p class="mt-1 text-sm text-slate-600">{t(locale, `how.step${n}Text`)}</p>
@@ -217,7 +217,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     <div class="grid gap-4 md:grid-cols-3">
       {
         address && (
-          <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <div class="rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
             <p class="flex items-center gap-2 font-semibold">
               <Icon name="pin" class="text-brand-700" />
               {t(locale, "contact.address")}
@@ -234,7 +234,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
       }
       {
         hours && (
-          <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <div class="rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
             <p class="flex items-center gap-2 font-semibold">
               <Icon name="clock" class="text-brand-700" />
               {t(locale, "contact.hours")}
@@ -243,7 +243,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
           </div>
         )
       }
-      <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+      <div class="rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
         <p class="flex items-center gap-2 font-semibold">
           <Icon name="chat" class="text-brand-700" />
           {t(locale, "footer.contact")}
@@ -281,7 +281,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
             <h2 class="text-2xl font-bold">{t(locale, "cta.title")}</h2>
             <p class="mt-1 text-brand-100">{t(locale, "cta.text")}</p>
           </div>
-          <a href={`/${locale}/book`} class="rounded-xl bg-white px-6 py-3.5 font-semibold text-brand-800 hover:bg-brand-50">
+          <a href={`/${locale}/book`} class="rounded-xl bg-surface px-6 py-3.5 font-semibold text-brand-800 hover:bg-brand-50">
             {t(locale, "hero.book")}
           </a>
         </div>

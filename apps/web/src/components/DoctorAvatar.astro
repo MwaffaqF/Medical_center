@@ -11,9 +11,9 @@ const initial = name.replace(/^(د\.|Dr\.?)\s*/i, "").trim().charAt(0);
 
 {
   url ? (
-    <img src={url} alt={name} class={`${size} shrink-0 rounded-full bg-slate-100 object-cover ring-2 ring-white shadow`} loading={eager ? "eager" : "lazy"} decoding="async" width="160" height="160" />
+    <img src={url} alt={name} class={`${size} shrink-0 rounded-full bg-slate-100 object-cover ring-2 ring-surface shadow`} loading={eager ? "eager" : "lazy"} decoding="async" width="160" height="160" />
   ) : (
-    <span class={`${size} flex shrink-0 items-center justify-center rounded-full bg-brand-50 text-2xl font-bold text-brand-700 ring-2 ring-white shadow`} aria-hidden="true">
+    <span class={`${size} flex shrink-0 items-center justify-center rounded-full bg-brand-50 text-2xl font-bold text-brand-700 ring-2 ring-surface shadow`} aria-hidden="true">
       {initial}
     </span>
   )

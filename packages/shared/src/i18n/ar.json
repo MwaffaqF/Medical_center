@@ -426,5 +426,8 @@
   "branding.upload": "رفع",
   "branding.replace": "استبدال",
   "branding.remove": "إزالة",
-  "field.invalid_color": "استخدم لوناً مثل ‎#1a7f6e"
+  "field.invalid_color": "استخدم لوناً مثل ‎#1a7f6e",
+  "theme.auto": "المظهر: تلقائي (حسب الجهاز)",
+  "theme.light": "المظهر: فاتح",
+  "theme.dark": "المظهر: داكن"
 }

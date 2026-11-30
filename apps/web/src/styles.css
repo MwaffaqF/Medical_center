@@ -1,10 +1,13 @@
 @import "tailwindcss";
+@import "../../../packages/shared/src/theme-dark.css";
 
 @theme {
   /* System fonts only: fast on slow mobile connections, no third-party requests. */
   --font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
   /* Brand (primary) and accent (secondary) colours. Defaults: teal and slate.
      A center's own colours replace these on each page (see layouts/Base.astro). */
+  --color-surface: #ffffff;
+  --color-page: #f8fafc;
   --color-brand-50: #f0fdfa;
   --color-brand-100: #ccfbf1;
   --color-brand-200: #99f6e4;

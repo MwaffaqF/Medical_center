@@ -116,7 +116,7 @@ export function CalendarPage({ user }: { user: SessionUser }) {
               type="button"
               aria-pressed={view === v}
               onClick={() => set({ view: v })}
-              className={`px-4 py-2 text-sm font-medium first:rounded-s-lg last:rounded-e-lg ${view === v ? "bg-brand-700 text-white" : "bg-white hover:bg-slate-50"}`}
+              className={`px-4 py-2 text-sm font-medium first:rounded-s-lg last:rounded-e-lg ${view === v ? "bg-brand-700 text-white" : "bg-surface hover:bg-slate-50"}`}
             >
               {t(`calendar.${v}`)}
             </button>
@@ -165,10 +165,10 @@ export function CalendarPage({ user }: { user: SessionUser }) {
       ) : columns.length === 0 ? (
         <Empty>{t("availability.noSessions")}</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-slate-200">
+        <div className="overflow-x-auto rounded-2xl bg-surface ring-1 ring-slate-200">
           <div className="flex">
             {/* time gutter */}
-            <div className="sticky start-0 z-[2] w-16 shrink-0 border-e border-slate-200 bg-white">
+            <div className="sticky start-0 z-[2] w-16 shrink-0 border-e border-slate-200 bg-surface">
               <div className="h-10 border-b border-slate-200" />
               <div className="relative" style={{ height }}>
                 {hours.map((m) => (
@@ -247,7 +247,7 @@ function SessionBlock({ session, top, height }: { session: AvailabilitySession; 
     <div
       className={`pointer-events-none absolute inset-x-0 border-y ${
         closed
-          ? "border-slate-200 bg-[repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9_6px,#fff_6px,#fff_12px)]"
+          ? "border-slate-200 bg-[repeating-linear-gradient(45deg,var(--color-slate-100),var(--color-slate-100)_6px,var(--color-surface)_6px,var(--color-surface)_12px)]"
           : "border-brand-600/20 bg-brand-50/70"
       }`}
       style={{ top, height }}
