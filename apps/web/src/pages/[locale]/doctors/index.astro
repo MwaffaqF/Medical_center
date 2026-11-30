@@ -41,12 +41,12 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
           <option value="male" selected={gender === "male"}>{t(locale, "doctors.male")}</option>
         </select>
       </label>
-      <button type="submit" class="rounded-xl bg-brand-700 px-6 py-2.5 font-semibold text-white hover:bg-brand-800">{t(locale, "doctors.filter")}</button>
+      <button type="submit" class="rounded-full bg-brand-700 px-6 py-2.5 font-semibold text-white hover:bg-brand-800">{t(locale, "doctors.filter")}</button>
     </form>
 
     {
       doctors.length ? (
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {doctors.map((d) => (
             <DoctorCard locale={locale} doctor={d} specialties={site.specialties} currency={site.center.currency} />
           ))}

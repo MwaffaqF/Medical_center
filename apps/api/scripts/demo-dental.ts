@@ -7,7 +7,7 @@
  * Sets the center's name, slogan, colours and description, and adds dental specialties,
  * SAMPLE doctors (marked as such in their title) with booking types and prices, and
  * availability for the next 14 days (no Fridays). With --images, also uploads
- * logo.png, logo-dark.png and cover.jpg from that folder.
+ * logo.png, logo-dark.png, cover.jpg and gallery-1.jpg … gallery-8.jpg (website slider) from that folder.
  *
  * Re-running replaces the sample doctors and specialties it created before (slugs start with "demo-").
  * Everything stays editable from the dashboard.
@@ -160,6 +160,20 @@ if (images) {
     );
     updates.push(`${column} = ${q(`/api/media/${key}`)}`);
   }
+  // Website slider: gallery-1.jpg … gallery-8.jpg, in order (brand panels until the clinic sends photos).
+  const gallery: { url: string; captionAr: null; captionEn: null }[] = [];
+  for (let n = 1; n <= 8; n++) {
+    const path = join(images, `gallery-${n}.jpg`);
+    if (!existsSync(path)) continue;
+    const key = `c/${id}/gallery/${crypto.randomUUID()}.jpg`;
+    execFileSync(
+      "npx",
+      ["wrangler", "kv", "key", "put", key, "--binding", "MEDIA", "--path", path, "--metadata", JSON.stringify({ contentType: "image/jpeg" }), ...(local ? ["--local"] : ["--remote", "--env", env!])],
+      { stdio: ["ignore", "ignore", "inherit"] },
+    );
+    gallery.push({ url: `/api/media/${key}`, captionAr: null, captionEn: null });
+  }
+  if (gallery.length) updates.push(`gallery = ${q(JSON.stringify(gallery))}`);
   if (updates.length) d1(`UPDATE centers SET ${updates.join(", ")}, updated_at = ${now} WHERE id = ${q(id)};`);
-  console.log(`Uploaded ${updates.length} image(s).`);
+  console.log(`Uploaded ${updates.length - (gallery.length ? 1 : 0)} image(s) and ${gallery.length} slider photo(s).`);
 }

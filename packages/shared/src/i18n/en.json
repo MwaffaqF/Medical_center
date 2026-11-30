@@ -429,5 +429,20 @@
   "field.invalid_color": "Use a colour like #1a7f6e",
   "theme.auto": "Theme: automatic (follows the device)",
   "theme.light": "Theme: light",
-  "theme.dark": "Theme: dark"
+  "theme.dark": "Theme: dark",
+  "branding.gallery": "Website photo slider",
+  "branding.galleryHint": "Photos of the center shown as a slider at the top of the website: reception, treatment rooms, equipment, the team. Up to {n} photos.",
+  "branding.galleryEmpty": "No photos yet. The website shows the cover image until you add some.",
+  "branding.captionAr": "Caption (Arabic)",
+  "branding.captionEn": "Caption (English)",
+  "branding.moveUp": "Move up",
+  "branding.moveDown": "Move down",
+  "branding.addPhotos": "Add photos",
+  "branding.unsaved": "Changes not saved yet.",
+  "branding.numbers": "Numbers on the website",
+  "branding.numbersHint": "Optional. Use real figures only; empty fields are not shown.",
+  "branding.statsYears": "Years of experience",
+  "branding.statsPatients": "Patients treated",
+  "error.gallery_full": "The slider is full. Remove a photo first.",
+  "error.unknown_photo": "A photo is no longer in the slider. Refresh the page."
 }

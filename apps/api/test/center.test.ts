@@ -277,3 +277,40 @@ describe("branding", () => {
     expect((await call("/api/center/images/cover", { method: "PUT", cookie: rec, body: png, headers: { "content-type": "image/png" } })).status).toBe(403);
   });
 });
+
+describe("website gallery", () => {
+  it("manager adds, captions, reorders and removes photos; the website receives them", async () => {
+    const { center, cookie } = await managerSession();
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 7, 7]);
+    const add = () => call("/api/center/gallery", { method: "POST", cookie, body: png, headers: { "content-type": "image/png" } });
+    const first = (await (await add()).json()) as { gallery: { url: string }[] };
+    const second = (await (await add()).json()) as { gallery: { url: string }[] };
+    expect(second.gallery).toHaveLength(2);
+    const [a, b] = second.gallery.map((g) => g.url) as [string, string];
+
+    const put = await call("/api/center/gallery", {
+      method: "PUT",
+      cookie,
+      body: json({ items: [{ url: b, captionEn: "Reception" }, { url: a }] }),
+    });
+    expect(put.status).toBe(200);
+    const site = (await (await call(`/api/public/${center.slug}/site`)).json()) as { center: { gallery: { url: string; captionEn: string | null }[] } };
+    expect(site.center.gallery.map((g) => g.url)).toEqual([b, a]);
+    expect(site.center.gallery[0]!.captionEn).toBe("Reception");
+
+    // Photos not in the gallery can't be added by URL.
+    const foreign = await call("/api/center/gallery", { method: "PUT", cookie, body: json({ items: [{ url: "/api/media/c/other/x.png" }] }) });
+    expect(foreign.status).toBe(400);
+
+    // Removing a photo deletes the file.
+    await call("/api/center/gallery", { method: "PUT", cookie, body: json({ items: [{ url: b }] }) });
+    expect((await call(a)).status).toBe(404);
+    expect(first.gallery).toHaveLength(1);
+
+    for (let i = 0; i < 7; i++) await add();
+    expect((await add()).status).toBe(409);
+
+    const settings = await call("/api/center/settings", { method: "PATCH", cookie, body: json({ statsYears: 12, statsPatients: 5000 }) });
+    expect(await settings.json()).toMatchObject({ center: { statsYears: 12, statsPatients: 5000 } });
+  });
+});

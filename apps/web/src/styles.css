@@ -1,9 +1,12 @@
 @import "tailwindcss";
+@import "@fontsource-variable/readex-pro";
 @import "../../../packages/shared/src/theme-dark.css";
 
 @theme {
   /* System fonts only: fast on slow mobile connections, no third-party requests. */
-  --font-sans: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+  /* Readex Pro: one geometric family for Arabic and Latin, served with the site (no third-party requests).
+     Each script is a separate small file, downloaded only when the page uses it. */
+  --font-sans: "Readex Pro Variable", system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
   /* Brand (primary) and accent (secondary) colours. Defaults: teal and slate.
      A center's own colours replace these on each page (see layouts/Base.astro). */
   --color-surface: #ffffff;
@@ -40,5 +43,131 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- motion
+   One entrance on the home page, gentle reveals while scrolling, smooth page changes.
+   Everything here is off when the visitor's device asks for reduced motion. */
+
+:root {
+  interpolate-size: allow-keywords;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* The arch: the website's signature shape (a tooth crown, the logo's shield). */
+.arch {
+  border-radius: 999px 999px 1.75rem 1.75rem;
+}
+
+/* Slider progress lines: full for the photo shown (animated from empty when motion is allowed). */
+.slider-dot span {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir="rtl"] .slider-dot span {
+  transform-origin: right;
+}
+.slider-dot.is-active span {
+  transform: scaleX(1);
+}
+
+/* FAQ answers open smoothly where the browser supports it. */
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 0.35s ease,
+    content-visibility 0.35s allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Home page entrance: the arch rises, then the words follow. */
+  @keyframes arch-in {
+    from {
+      clip-path: inset(100% 0 0 0 round 999px 999px 1.75rem 1.75rem);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 999px 999px 1.75rem 1.75rem);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .enter-arch {
+    animation: arch-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .enter {
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(0.35s + var(--i, 0) * 0.09s);
+  }
+
+  /* Slow zoom on the photo being shown. */
+  @keyframes drift {
+    from {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  .slide.is-active img {
+    animation: drift 7s ease-out both;
+  }
+
+  /* Reveal on scroll (only when the script runs, so content is never hidden without it). */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 0.07s);
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Progress line under the slider. */
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .slider-dot.is-active span {
+    animation: progress var(--slide-ms, 6000ms) linear both;
+  }
+
+  /* Booking confirmed: the check mark draws itself. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 48;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .check-draw path {
+    stroke-dasharray: 48;
+    animation: draw 0.7s 0.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }

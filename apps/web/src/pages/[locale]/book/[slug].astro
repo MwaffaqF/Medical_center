@@ -139,7 +139,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
         </div>
         <div class="turnstile"></div>
         <p class="hidden rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200" role="alert" data-form-error></p>
-        <button type="submit" class="w-full rounded-xl bg-brand-700 px-6 py-4 text-lg font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+        <button type="submit" class="w-full rounded-full bg-brand-700 px-6 py-4 text-lg font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
           {t(locale, "book.submit")}
         </button>
       </form>
@@ -191,7 +191,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
       <div class="turnstile"></div>
       <p class="hidden rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200" role="alert" data-form-error></p>
       <div class="flex flex-col gap-3 sm:flex-row-reverse">
-        <button type="submit" class="flex-1 rounded-xl bg-brand-700 px-6 py-4 text-lg font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+        <button type="submit" class="flex-1 rounded-full bg-brand-700 px-6 py-4 text-lg font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
           {t(locale, "request.submit")}
         </button>
         <button type="button" id="close-request" class="rounded-xl px-6 py-4 font-semibold text-brand-700 ring-1 ring-brand-200">
@@ -202,10 +202,13 @@ Astro.response.headers.set("Cache-Control", "no-store");
 
     <!-- Success -->
     <section id="done" class="text-center" hidden aria-live="polite">
-      <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-        <Icon name="check" class="size-9" />
+      <!-- The check mark draws itself when the confirmation appears. -->
+      <span class="mx-auto flex size-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+        <svg viewBox="0 0 24 24" class="check-draw size-10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 12.5l5 5L19.5 7" />
+        </svg>
       </span>
-      <h2 id="done-title" class="mt-4 text-2xl font-bold"></h2>
+      <h2 id="done-title" class="mt-5 text-2xl font-light"></h2>
       <p id="done-text" class="mt-2 text-slate-600"></p>
       <div class="mx-auto mt-6 max-w-sm rounded-2xl bg-slate-50 p-5 text-start ring-1 ring-slate-200">
         <p class="text-sm text-slate-500">{t(locale, "book.reference")}</p>

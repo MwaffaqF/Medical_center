@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { centerSettingsSchema, templatesUpdateSchema } from "@mc/shared";
+import { centerSettingsSchema, GALLERY_MAX, galleryUpdateSchema, templatesUpdateSchema } from "@mc/shared";
 import { centers, messageTemplates } from "../../db/schema";
 import type { AppEnv } from "../../env";
 import { audit } from "../../lib/audit";
@@ -57,6 +57,39 @@ export const settingsRoutes = new Hono<AppEnv>()
     await deleteMedia(c, existing?.[field] ?? null);
     await audit(c, { entity: "center", entityId: id, action: `remove_${field}` });
     return c.json({ ok: true });
+  })
+
+  /** Website photo slider: add one photo (raw image body). */
+  .post("/gallery", requireAuth("manager"), async (c) => {
+    const db = c.get("db");
+    const id = centerOf(c);
+    const center = await db.query.centers.findFirst({ where: eq(centers.id, id) });
+    if (!center) throw new ApiError(404, "not_found");
+    if (center.gallery.length >= GALLERY_MAX) throw new ApiError(409, "gallery_full");
+    const url = await storeImage(c, `c/${id}/gallery`);
+    const gallery = [...center.gallery, { url, captionAr: null, captionEn: null }];
+    await db.update(centers).set({ gallery }).where(eq(centers.id, id));
+    await audit(c, { entity: "center", entityId: id, action: "add_gallery_photo" });
+    return c.json({ gallery }, 201);
+  })
+
+  /** Reorder, caption or remove photos. Only photos already in the gallery can be listed. */
+  .put("/gallery", requireAuth("manager"), validate("json", galleryUpdateSchema), async (c) => {
+    const db = c.get("db");
+    const id = centerOf(c);
+    const center = await db.query.centers.findFirst({ where: eq(centers.id, id) });
+    if (!center) throw new ApiError(404, "not_found");
+    const { items } = c.req.valid("json");
+    const known = new Set(center.gallery.map((g) => g.url));
+    if (items.some((i) => !known.has(i.url)) || new Set(items.map((i) => i.url)).size !== items.length) {
+      throw new ApiError(400, "unknown_photo");
+    }
+    const gallery = items.map((i) => ({ url: i.url, captionAr: i.captionAr ?? null, captionEn: i.captionEn ?? null }));
+    await db.update(centers).set({ gallery }).where(eq(centers.id, id));
+    const kept = new Set(gallery.map((g) => g.url));
+    for (const old of center.gallery) if (!kept.has(old.url)) await deleteMedia(c, old.url);
+    await audit(c, { entity: "center", entityId: id, action: "update_gallery", changes: { count: gallery.length } });
+    return c.json({ gallery });
   })
 
   .get("/templates", requireAuth(), async (c) => {

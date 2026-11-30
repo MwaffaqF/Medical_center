@@ -429,5 +429,20 @@
   "field.invalid_color": "استخدم لوناً مثل ‎#1a7f6e",
   "theme.auto": "المظهر: تلقائي (حسب الجهاز)",
   "theme.light": "المظهر: فاتح",
-  "theme.dark": "المظهر: داكن"
+  "theme.dark": "المظهر: داكن",
+  "branding.gallery": "معرض الصور في الموقع",
+  "branding.galleryHint": "صور المركز تظهر كشريط متحرك أعلى الموقع: الاستقبال، غرف العلاج، الأجهزة، الفريق. حتى {n} صور.",
+  "branding.galleryEmpty": "لا توجد صور بعد. يعرض الموقع صورة الغلاف حتى تضيف صوراً.",
+  "branding.captionAr": "التعليق (عربي)",
+  "branding.captionEn": "التعليق (إنجليزي)",
+  "branding.moveUp": "تحريك للأعلى",
+  "branding.moveDown": "تحريك للأسفل",
+  "branding.addPhotos": "إضافة صور",
+  "branding.unsaved": "لم تُحفظ التغييرات بعد.",
+  "branding.numbers": "أرقام في الموقع",
+  "branding.numbersHint": "اختياري. استخدم أرقاماً حقيقية فقط؛ الحقول الفارغة لا تظهر.",
+  "branding.statsYears": "سنوات الخبرة",
+  "branding.statsPatients": "عدد المرضى المعالَجين",
+  "error.gallery_full": "المعرض ممتلئ. احذف صورة أولاً.",
+  "error.unknown_photo": "لم تعد إحدى الصور في المعرض. حدّث الصفحة."
 }
