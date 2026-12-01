@@ -70,6 +70,8 @@ npx wrangler d1 execute DB --remote --env production \
 
 GitHub puts the test site online after every change merged into `main` (workflow "Deploy test site"; it can also be run by hand from the Actions tab). It needs the repository secret `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts Edit, D1 Edit, Workers KV Storage Edit, Account Settings Read). The test site has no bot check (Turnstile) yet.
 
+**Visitor statistics (optional, free):** in the Cloudflare dashboard open *Analytics & Logs → Web Analytics → Add a site*, choose the manual JavaScript snippet, and copy the `token` value (it is public, not a secret). Put it in `WEB_ANALYTICS_TOKEN` for the environment in `apps/web/wrangler.jsonc`; the next deploy adds the statistics script (no cookies, no personal data).
+
 ## Deploying (first time)
 
 ```sh

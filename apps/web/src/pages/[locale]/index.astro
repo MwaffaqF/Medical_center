@@ -36,10 +36,30 @@ const stats = [
   ...(center.statsPatients ? [{ n: center.statsPatients, label: t(locale, "stats.patients"), plus: true }] : []),
 ].filter((s) => s.n > 0);
 const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-SY-u-nu-latn" : "en-GB");
-Astro.response.headers.set("Cache-Control", "public, max-age=60");
+// Browsers always ask again (pages are light); the center data behind them is cached for a few seconds.
+Astro.response.headers.set("Cache-Control", "no-cache");
+
+// What search engines read about the center (schema.org). A dental clinic is described as a dentist.
+const abs = (u: string | null | undefined) => (u ? new URL(u, Astro.url).toString() : undefined);
+const dental = specialties.length > 0 && specialties.every((s) => /dent|tooth|teeth|oral|orthodon|implant/i.test(`${s.slug} ${s.nameEn}`));
+const structured = {
+  "@context": "https://schema.org",
+  "@type": dental ? "Dentist" : "MedicalClinic",
+  name: centerName,
+  url: new URL(`/${locale}/`, Astro.url).toString(),
+  logo: abs(center.logoUrl),
+  image: abs(center.coverUrl ?? center.gallery?.[0]?.url ?? center.logoUrl),
+  description: about ? about.split("\n")[0] : t(locale, "hero.subtitle"),
+  telephone: center.phone ?? undefined,
+  address: address ? { "@type": "PostalAddress", streetAddress: address, addressCountry: "SY" } : undefined,
+  hasMap: center.mapUrl ?? undefined,
+  availableLanguage: ["ar", "en"],
+  slogan: tagline || undefined,
+};
 ---
 
 <Base locale={locale} site={site}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(structured)} />
   <!-- ============ Hero: the arch ============ -->
   <section data-hero class="relative overflow-hidden">
     <div class="pointer-events-none absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-brand-50 to-transparent"></div>

@@ -12,6 +12,8 @@ type WebEnv = {
   CENTER_SLUG?: string;
   TURNSTILE_SITE_KEY?: string;
   DASHBOARD_URL?: string;
+  /** Cloudflare Web Analytics site token (public). Empty = no statistics script. */
+  WEB_ANALYTICS_TOKEN?: string;
 };
 export const webEnv = env as unknown as WebEnv;
 export const centerSlug = () => webEnv.CENTER_SLUG ?? "pilot";
@@ -22,9 +24,10 @@ export async function apiFetch(path: string, init?: RequestInit): Promise<Respon
   return fetch(`${origin}${path}`, init);
 }
 
-const CACHE_SECONDS = 60;
+/** Short, so changes made in the dashboard show on the website within seconds. */
+const CACHE_SECONDS = 10;
 
-/** GET a public JSON resource, cached at the edge for a minute. */
+/** GET a public JSON resource, cached at the edge for a few seconds (fewer database reads under load). */
 async function cachedJson<T>(path: string): Promise<{ status: number; data: T | null }> {
   const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
   const key = new Request(`https://web-cache.internal${path}`);

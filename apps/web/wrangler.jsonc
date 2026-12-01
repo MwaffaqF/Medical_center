@@ -23,7 +23,9 @@
         "CENTER_SLUG": "pilot",
         // Test site: no bot check yet (the API only requires Turnstile in production).
         "TURNSTILE_SITE_KEY": "",
-        "DASHBOARD_URL": "https://medical-center-app-staging.mwaffaqfanari.workers.dev"
+        "DASHBOARD_URL": "https://medical-center-app-staging.mwaffaqfanari.workers.dev",
+        // Cloudflare Web Analytics site token (public, not a secret). Empty = off.
+        "WEB_ANALYTICS_TOKEN": ""
       }
     },
     "production": {

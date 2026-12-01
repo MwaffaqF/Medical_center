@@ -15,7 +15,8 @@ if (!specialty) return Astro.rewrite("/404");
 const name = pick(locale, specialty.nameAr, specialty.nameEn);
 const description = pick(locale, specialty.descriptionAr, specialty.descriptionEn);
 const doctors = site.doctors.filter((d) => d.specialtyIds.includes(specialty.id));
-Astro.response.headers.set("Cache-Control", "public, max-age=60");
+// Browsers always ask again (pages are light); the center data behind them is cached for a few seconds.
+Astro.response.headers.set("Cache-Control", "no-cache");
 ---
 
 <Base locale={locale} site={site} title={name} description={description || undefined}>

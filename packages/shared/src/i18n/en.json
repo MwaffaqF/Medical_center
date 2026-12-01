@@ -444,5 +444,11 @@
   "branding.statsYears": "Years of experience",
   "branding.statsPatients": "Patients treated",
   "error.gallery_full": "The slider is full. Remove a photo first.",
-  "error.unknown_photo": "A photo is no longer in the slider. Refresh the page."
+  "error.unknown_photo": "A photo is no longer in the slider. Refresh the page.",
+  "alert.newBooking": "New online booking",
+  "alert.newRequest": "New booking request",
+  "alert.requestsWaiting": "{n} new requests waiting",
+  "alert.open": "Open",
+  "alert.soundOn": "Sound for new bookings: on",
+  "alert.soundOff": "Sound for new bookings: off"
 }
