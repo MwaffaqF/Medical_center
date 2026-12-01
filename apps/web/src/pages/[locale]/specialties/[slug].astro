@@ -35,7 +35,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     <h2 class="mb-6 text-xl font-semibold">{t(locale, "specialties.doctorsIn", { name })}</h2>
     {
       doctors.length ? (
-        <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {doctors.map((d) => (
             <DoctorCard locale={locale} doctor={d} specialties={site.specialties} currency={site.center.currency} />
           ))}
