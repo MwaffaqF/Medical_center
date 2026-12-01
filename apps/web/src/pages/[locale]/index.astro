@@ -219,10 +219,10 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
           </div>
           <ul
             data-track
-            class="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            class="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-8 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {doctors.map((d, i) => (
-              <li class="w-64 shrink-0 snap-start sm:w-72" data-reveal style={`--i:${Math.min(i, 4)}`}>
+              <li class="w-60 shrink-0 snap-start" data-reveal style={`--i:${Math.min(i, 4)}`}>
                 <DoctorCard locale={locale} doctor={d} specialties={specialties} currency={center.currency} />
               </li>
             ))}
