@@ -201,6 +201,8 @@ Mobile-first, bilingual, RTL for Arabic. URLs are prefixed by language: `/ar/...
 | **Booking received** | Reference code, summary, "We will confirm with you on WhatsApp", button to message the center |
 | **Contact / About** | Address, map, phone, WhatsApp, opening hours |
 
+Visual direction (MVP): minimal and calm ("porcelain"): generous space, thin lines, light-weight headings in **Readex Pro** (one family for Arabic and Latin, served with the site), and one signature shape, the **arch** (a tooth crown, the logo's shield), framing the hero photo slider and the doctors' portraits. Motion is purposeful and light (one entrance on the home page, the slider, gentle reveals while scrolling, counting numbers, swipeable doctors, a header that slims down, a booking bar on phones, smooth page transitions, an animated booking confirmation), written without libraries, and fully off when the device asks for reduced motion.
+
 Other requirements:
 - Floating **WhatsApp button** on every page (opens a chat with the center's WhatsApp number).
 - Language switch on every page, which keeps the user on the same page.
@@ -279,6 +281,7 @@ Create, edit, reorder and deactivate.
 - WhatsApp message templates (Arabic and English) with placeholders.
 - Staff users: invite, set role, deactivate, reset password.
 - **Branding** (manager): primary and secondary colours (a full shade scale is generated from each; the button shade always keeps white text readable), logo, optional logo for dark backgrounds, website cover image, a slogan shown as the website's main title, and whether the name is shown next to the logo. Applied to the website (on the server, no flash of default colours) and the dashboard. Status colours (pending, cancelled…) never change.
+- **Website photo slider** (manager): up to 8 photos of the center with optional captions (Arabic and English), reorderable; shown in the hero. Without photos the cover image is shown. Optional real figures (years of experience, patients treated) appear as counting numbers.
 - **Light / dark mode**: each staff member chooses Automatic (follows the device), Light or Dark in the dashboard header, remembered on that device. The website follows the visitor's phone setting, with a switch in the header. Dark mode swaps the shared colour palette (one stylesheet for both apps) and uses the light version of the logo when the center uploaded one, otherwise the logo on a small light plate.
 
 ### 11.11 Reports

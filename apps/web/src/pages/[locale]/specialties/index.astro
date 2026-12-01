@@ -17,11 +17,13 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     <SectionHeading title={t(locale, "specialties.title")} subtitle={t(locale, "specialties.subtitle")} />
     {
       site.specialties.length ? (
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="max-w-3xl border-t border-slate-200">
           {site.specialties.map((s) => (
-            <SpecialtyCard locale={locale} specialty={s} />
+            <li>
+              <SpecialtyCard locale={locale} specialty={s} />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
         <p class="text-slate-500">{t(locale, "specialties.empty")}</p>
       )

@@ -1,3 +1,4 @@
+import type { GalleryItem } from "@mc/shared";
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import {
@@ -55,6 +56,11 @@ export const centers = sqliteTable(
     showNameWithLogo: integer("show_name_with_logo", { mode: "boolean" }).notNull().default(true),
     taglineAr: text("tagline_ar"),
     taglineEn: text("tagline_en"),
+    /** Website photo slider: up to 8 images with optional captions. */
+    gallery: text("gallery", { mode: "json" }).$type<GalleryItem[]>().notNull().default(sql`'[]'`),
+    /** Optional numbers shown on the website (only real figures). */
+    statsYears: integer("stats_years"),
+    statsPatients: integer("stats_patients"),
     phone: text("phone"),
     whatsappPhone: text("whatsapp_phone"),
     addressAr: text("address_ar"),

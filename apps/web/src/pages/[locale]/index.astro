@@ -18,81 +18,140 @@ const whatsapp = center.whatsappPhone ? `https://wa.me/${waNumber(center.whatsap
 const about = pick(locale, center.aboutAr, center.aboutEn);
 const hours = pick(locale, center.openingHoursAr, center.openingHoursEn);
 const address = pick(locale, center.addressAr, center.addressEn);
-const featured = doctors.slice(0, 6);
+const centerName = pick(locale, center.nameAr, center.nameEn);
 const tagline = pick(locale, center.taglineAr, center.taglineEn);
 const faqs = [1, 2, 3, 4, 5, 6] as const;
+
+// Hero photos: the gallery, else the cover image (shown whole), else a quiet brand panel.
+const slides = (center.gallery ?? []).length
+  ? center.gallery.map((g) => ({ url: g.url, caption: pick(locale, g.captionAr, g.captionEn), whole: false }))
+  : center.coverUrl
+    ? [{ url: center.coverUrl, caption: "", whole: true }]
+    : [];
+
+const stats = [
+  { n: specialties.length, label: t(locale, "stats.specialties") },
+  { n: doctors.length, label: t(locale, "stats.doctors") },
+  ...(center.statsYears ? [{ n: center.statsYears, label: t(locale, "stats.years"), plus: true }] : []),
+  ...(center.statsPatients ? [{ n: center.statsPatients, label: t(locale, "stats.patients"), plus: true }] : []),
+].filter((s) => s.n > 0);
+const fmt = new Intl.NumberFormat(locale === "ar" ? "ar-SY-u-nu-latn" : "en-GB");
 Astro.response.headers.set("Cache-Control", "public, max-age=60");
 ---
 
 <Base locale={locale} site={site}>
-  <!-- ============ Hero ============ -->
-  <section class="relative overflow-hidden bg-gradient-to-b from-brand-50 via-surface to-surface">
-    <div class="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full bg-brand-100/60 blur-3xl"></div>
-    <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr]">
-      <div>
-        <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-sm font-medium text-brand-800 ring-1 ring-brand-200">
-          <Icon name="stethoscope" class="size-4" />
-          {tagline ? pick(locale, center.nameAr, center.nameEn) : t(locale, "hero.kicker")}
+  <!-- ============ Hero: the arch ============ -->
+  <section data-hero class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-brand-50 to-transparent"></div>
+    <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-24">
+      <div class="max-w-xl">
+        <p class="enter mb-5 flex items-center gap-3 text-sm text-brand-700" style="--i:0">
+          <span class="h-px w-8 bg-brand-300" aria-hidden="true"></span>
+          {tagline ? centerName : t(locale, "hero.kicker")}
         </p>
-        <h1 class="text-3xl font-extrabold leading-tight text-accent-900 sm:text-5xl">{tagline || t(locale, "hero.title")}</h1>
-        <p class="mt-4 max-w-xl text-lg text-slate-600">{t(locale, "hero.subtitle")}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
+        <h1 class="enter text-4xl font-light leading-[1.15] tracking-tight text-accent-900 sm:text-6xl" style="--i:1">
+          {tagline || t(locale, "hero.title")}
+        </h1>
+        <p class="enter mt-6 max-w-lg text-lg leading-relaxed text-slate-600" style="--i:2">{t(locale, "hero.subtitle")}</p>
+        <div class="enter mt-9 flex flex-wrap gap-3" style="--i:3">
           {
             active && (
-              <a href={`/${locale}/book`} class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-6 py-3.5 text-base font-semibold text-white shadow-sm hover:bg-brand-800">
-                <Icon name="calendar" />
+              <a
+                href={`/${locale}/book`}
+                class="group inline-flex items-center gap-2 rounded-full bg-brand-700 px-7 py-3.5 text-base font-medium text-white transition hover:bg-brand-800"
+              >
                 {t(locale, "hero.book")}
+                <Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
               </a>
             )
           }
           {
             whatsapp && (
-              <a href={whatsapp} rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-surface px-6 py-3.5 text-base font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50">
+              <a
+                href={whatsapp}
+                rel="noopener"
+                class="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-base text-slate-800 ring-1 ring-slate-300 transition hover:ring-brand-400"
+              >
                 <Icon name="whatsapp" class="size-5 text-[#25D366]" />
                 {t(locale, "hero.whatsapp")}
               </a>
             )
           }
         </div>
-        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
-          {
-            (["hero.point1", "hero.point2", "hero.point3"] as const).map((k) => (
-              <li class="flex items-center gap-1.5">
-                <Icon name="check" class="size-4 text-brand-600" />
-                {t(locale, k)}
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
         {
-          center.coverUrl && (
-            <img
-              src={center.coverUrl}
-              alt={pick(locale, center.nameAr, center.nameEn)}
-              class="col-span-2 aspect-[16/7] w-full rounded-2xl object-cover shadow-sm ring-1 ring-slate-200"
-              fetchpriority="high"
-            />
+          stats.length > 0 && (
+            <dl data-counters class="enter mt-12 flex flex-wrap gap-y-6 divide-slate-200 sm:divide-x" style="--i:4">
+              {stats.map((s) => (
+                <div class="pe-8 sm:px-8 sm:first:ps-0">
+                  <dt class="sr-only">{s.label}</dt>
+                  <dd class="text-4xl font-extralight tabular-nums text-accent-900">
+                    <span data-count={s.n}>{fmt.format(s.n)}</span>
+                    {s.plus && <span class="text-brand-600">+</span>}
+                  </dd>
+                  <dd class="mt-1 text-sm text-slate-500" aria-hidden="true">
+                    {s.label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           )
         }
-        <div class="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
-          <p class="text-4xl font-extrabold text-brand-700">{specialties.length}</p>
-          <p class="mt-1 text-sm text-slate-600">{t(locale, "stats.specialties")}</p>
+      </div>
+
+      <!-- The arch frame with the photo slider. -->
+      <div class="mx-auto w-full max-w-md lg:max-w-none">
+        <div class="relative">
+        <div class="arch pointer-events-none absolute -inset-3 border border-brand-200 sm:-inset-4" aria-hidden="true"></div>
+        <div
+          data-slider
+          data-interval="6000"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t(locale, "slider.label")}
+          class="enter-arch arch relative aspect-[4/5] touch-pan-y select-none overflow-hidden bg-brand-100"
+        >
+          {
+            slides.length ? (
+              slides.map((s, i) => (
+                <figure
+                  class:list={["slide absolute inset-0 transition-opacity duration-[1200ms] ease-out [&:not(.is-active)]:opacity-0", i === 0 && "is-active"]}
+                  aria-hidden={i === 0 ? "false" : "true"}
+                >
+                  <img
+                    src={i === 0 ? s.url : undefined}
+                    data-src={i === 0 ? undefined : s.url}
+                    alt={s.caption || (i === 0 ? centerName : "")}
+                    class:list={["size-full", s.whole ? "object-contain p-6" : "object-cover"]}
+                    fetchpriority={i === 0 ? "high" : undefined}
+                    draggable="false"
+                  />
+                  {s.caption && (
+                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-8 pb-6 pt-16 text-sm text-white">
+                      {s.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))
+            ) : (
+              <div class="flex size-full items-center justify-center text-brand-300">
+                <Icon name="stethoscope" class="size-24" />
+              </div>
+            )
+          }
         </div>
-        <div class="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
-          <p class="text-4xl font-extrabold text-brand-700">{doctors.length}</p>
-          <p class="mt-1 text-sm text-slate-600">{t(locale, "stats.doctors")}</p>
         </div>
         {
-          hours && (
-            <div class="col-span-2 rounded-2xl bg-brand-800 p-5 text-white shadow-sm">
-              <p class="flex items-center gap-2 text-sm font-semibold text-brand-100">
-                <Icon name="clock" class="size-4" />
-                {t(locale, "stats.hours")}
-              </p>
-              <p class="mt-2 whitespace-pre-line text-sm leading-relaxed">{hours}</p>
+          slides.length > 1 && (
+            <div class="mt-8 flex justify-center gap-2" data-slider-dots>
+              {slides.map((_, i) => (
+                <button
+                  type="button"
+                  class:list={["slider-dot h-0.5 w-10 overflow-hidden rounded-full bg-slate-200", i === 0 && "is-active"]}
+                  aria-label={t(locale, "slider.show", { n: i + 1 })}
+                >
+                  <span class="block h-full w-full bg-brand-600" />
+                </button>
+              ))}
             </div>
           )
         }
@@ -100,107 +159,155 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
     </div>
   </section>
 
-  <!-- ============ Specialties ============ -->
-  <section class="mx-auto max-w-6xl px-4 py-14" aria-labelledby="specialties-title">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <SectionHeading id="specialties-title" title={t(locale, "specialties.title")} subtitle={t(locale, "specialties.subtitle")} />
-      {specialties.length > 8 && <a href={`/${locale}/specialties`} class="mb-8 font-semibold text-brand-700 hover:underline">{t(locale, "specialties.all")}</a>}
+  <!-- ============ Specialties: an editorial list ============ -->
+  <section class="mx-auto max-w-6xl px-4 py-20" aria-labelledby="specialties-title">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+      <div class="lg:sticky lg:top-28 lg:self-start" data-reveal>
+        <SectionHeading id="specialties-title" title={t(locale, "specialties.title")} subtitle={t(locale, "specialties.subtitle")} />
+        {
+          specialties.length > 8 && (
+            <a href={`/${locale}/specialties`} class="text-brand-700 underline-offset-4 hover:underline">
+              {t(locale, "specialties.all")}
+            </a>
+          )
+        }
+      </div>
+      {
+        specialties.length ? (
+          <ul class="border-t border-slate-200">
+            {specialties.slice(0, 8).map((s, i) => (
+              <li data-reveal style={`--i:${i}`}>
+                <SpecialtyCard locale={locale} specialty={s} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-slate-500">{t(locale, "specialties.empty")}</p>
+        )
+      }
     </div>
-    {
-      specialties.length ? (
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {specialties.slice(0, 8).map((s) => (
-            <SpecialtyCard locale={locale} specialty={s} />
-          ))}
-        </div>
-      ) : (
-        <p class="text-slate-500">{t(locale, "specialties.empty")}</p>
-      )
-    }
   </section>
 
-  <!-- ============ Doctors ============ -->
+  <!-- ============ Doctors: arch portraits, swipeable ============ -->
   {
-    featured.length > 0 && (
-      <section class="bg-slate-50 py-14" aria-labelledby="doctors-title">
+    doctors.length > 0 && (
+      <section class="bg-slate-50 py-20" aria-labelledby="doctors-title" data-carousel>
         <div class="mx-auto max-w-6xl px-4">
-          <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
             <SectionHeading id="doctors-title" title={t(locale, "doctors.title")} subtitle={t(locale, "doctors.subtitle")} />
-            <a href={`/${locale}/doctors`} class="mb-8 inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline">
-              {t(locale, "doctors.viewAll")}
-              <Icon name="arrow" class="size-4 rtl:rotate-180" />
-            </a>
+            <div class="mb-8 flex items-center gap-2">
+              <a href={`/${locale}/doctors`} class="me-3 text-brand-700 underline-offset-4 hover:underline">
+                {t(locale, "doctors.viewAll")}
+              </a>
+              <button
+                type="button"
+                data-prev
+                aria-label={t(locale, "carousel.prev")}
+                class="hidden size-11 items-center justify-center rounded-full ring-1 ring-slate-300 transition hover:ring-brand-400 disabled:opacity-30 [.js_.is-scrollable_&]:flex"
+              >
+                <Icon name="arrow" class="size-4 rotate-180 rtl:rotate-0" />
+              </button>
+              <button
+                type="button"
+                data-next
+                aria-label={t(locale, "carousel.next")}
+                class="hidden size-11 items-center justify-center rounded-full ring-1 ring-slate-300 transition hover:ring-brand-400 disabled:opacity-30 [.js_.is-scrollable_&]:flex"
+              >
+                <Icon name="arrow" class="size-4 rtl:rotate-180" />
+              </button>
+            </div>
           </div>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((d) => (
-              <DoctorCard locale={locale} doctor={d} specialties={specialties} currency={center.currency} />
+          <ul
+            data-track
+            class="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {doctors.map((d, i) => (
+              <li class="w-64 shrink-0 snap-start sm:w-72" data-reveal style={`--i:${Math.min(i, 4)}`}>
+                <DoctorCard locale={locale} doctor={d} specialties={specialties} currency={center.currency} />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
     )
   }
 
-  <!-- ============ For patients: how to book + good to know + FAQ ============ -->
-  <section id="patients" class="mx-auto max-w-6xl px-4 py-14" aria-labelledby="patients-title">
-    <SectionHeading id="patients-title" title={t(locale, "patients.title")} subtitle={t(locale, "patients.subtitle")} />
+  <!-- ============ For patients ============ -->
+  <section id="patients" class="mx-auto max-w-6xl px-4 py-20" aria-labelledby="patients-title">
+    <div data-reveal>
+      <SectionHeading id="patients-title" title={t(locale, "patients.title")} subtitle={t(locale, "patients.subtitle")} />
+    </div>
 
-    <h3 class="mb-4 text-lg font-semibold">{t(locale, "how.title")}</h3>
-    <ol class="grid gap-4 sm:grid-cols-3">
+    <h3 class="sr-only">{t(locale, "how.title")}</h3>
+    <ol class="grid gap-10 sm:grid-cols-3 sm:gap-8">
       {
         ([1, 2, 3] as const).map((n) => (
-          <li class="relative rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
-            <span class="flex size-10 items-center justify-center rounded-full bg-brand-700 text-lg font-bold text-white">{n}</span>
-            <p class="mt-3 font-semibold">{t(locale, `how.step${n}`)}</p>
-            <p class="mt-1 text-sm text-slate-600">{t(locale, `how.step${n}Text`)}</p>
+          <li class="border-t border-slate-300 pt-6" data-reveal style={`--i:${n - 1}`}>
+            <span class="flex size-10 items-center justify-center rounded-full text-sm text-brand-700 ring-1 ring-brand-300">{n}</span>
+            <p class="mt-5 text-xl font-light text-accent-900">{t(locale, `how.step${n}`)}</p>
+            <p class="mt-2 text-slate-600">{t(locale, `how.step${n}Text`)}</p>
           </li>
         ))
       }
     </ol>
 
-    <h3 class="mb-4 mt-12 text-lg font-semibold">{t(locale, "why.title")}</h3>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {
-        (
-          [
-            ["fast", "calendar"],
-            ["whatsapp", "whatsapp"],
-            ["cash", "cash"],
-            ["change", "edit"],
-          ] as const
-        ).map(([k, icon]) => (
-          <div class="rounded-2xl bg-brand-50/60 p-5">
-            <Icon name={icon} class="size-6 text-brand-700" />
-            <p class="mt-3 font-semibold">{t(locale, `why.${k}`)}</p>
-            <p class="mt-1 text-sm text-slate-600">{t(locale, `why.${k}Text`)}</p>
-          </div>
-        ))
-      }
-    </div>
-
-    <h3 class="mb-4 mt-12 text-lg font-semibold">{t(locale, "faq.title")}</h3>
-    <div class="divide-y divide-slate-200 rounded-2xl ring-1 ring-slate-200">
-      {
-        faqs.map((n) => (
-          <details class="group px-5">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
-              {t(locale, `faq.q${n}`)}
-              <span class="text-xl text-brand-700 transition group-open:rotate-45">+</span>
-            </summary>
-            <p class="pb-4 text-slate-600">{t(locale, `faq.a${n}`)}</p>
-          </details>
-        ))
-      }
+    <div class="mt-20 grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+      <div data-reveal>
+        <h3 class="text-2xl font-light text-accent-900">{t(locale, "why.title")}</h3>
+        <ul class="mt-6 space-y-6">
+          {
+            (
+              [
+                ["fast", "calendar"],
+                ["whatsapp", "whatsapp"],
+                ["cash", "cash"],
+                ["change", "edit"],
+              ] as const
+            ).map(([k, icon]) => (
+              <li class="flex gap-4">
+                <Icon name={icon} class="mt-0.5 size-5 shrink-0 text-brand-600" />
+                <div>
+                  <p class="font-medium">{t(locale, `why.${k}`)}</p>
+                  <p class="mt-1 text-sm leading-relaxed text-slate-600">{t(locale, `why.${k}Text`)}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div data-reveal style="--i:1">
+        <h3 class="text-2xl font-light text-accent-900">{t(locale, "faq.title")}</h3>
+        <div class="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+          {
+            faqs.map((n) => (
+              <details class="group">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-start [&::-webkit-details-marker]:hidden">
+                  <span class="font-medium">{t(locale, `faq.q${n}`)}</span>
+                  <span
+                    class="flex size-8 shrink-0 items-center justify-center rounded-full text-brand-700 ring-1 ring-slate-300 transition duration-300 group-open:rotate-45 group-open:ring-brand-400"
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p class="pb-5 leading-relaxed text-slate-600">{t(locale, `faq.a${n}`)}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ============ About ============ -->
   {
     about && (
-      <section id="about" class="bg-slate-50 py-14" aria-labelledby="about-title">
-        <div class="mx-auto max-w-3xl px-4">
-          <SectionHeading id="about-title" title={t(locale, "about.title")} />
-          <div class="space-y-4 text-lg leading-relaxed text-slate-700">
+      <section id="about" class="bg-slate-50 py-20" aria-labelledby="about-title">
+        <div class="mx-auto max-w-3xl px-4 text-center" data-reveal>
+          <h2 id="about-title" class="text-sm text-brand-700">
+            {t(locale, "about.title")}
+          </h2>
+          <div class="mt-6 space-y-5 text-xl font-light leading-relaxed text-accent-900 sm:text-2xl">
             {about.split(/\n{2,}/).map((p) => (
               <p class="whitespace-pre-line">{p}</p>
             ))}
@@ -209,22 +316,24 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
       </section>
     )
   }
-  {!about && <div id="about"></div>}
+  {!about && <div id="about" />}
 
-  <!-- ============ Contact / visit us ============ -->
-  <section id="contact" class="mx-auto max-w-6xl px-4 py-14" aria-labelledby="contact-title">
-    <SectionHeading id="contact-title" title={t(locale, "contact.title")} />
-    <div class="grid gap-4 md:grid-cols-3">
+  <!-- ============ Visit us ============ -->
+  <section id="contact" class="mx-auto max-w-6xl px-4 py-20" aria-labelledby="contact-title">
+    <div data-reveal>
+      <SectionHeading id="contact-title" title={t(locale, "contact.title")} />
+    </div>
+    <div class="grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-slate-200">
       {
         address && (
-          <div class="rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
-            <p class="flex items-center gap-2 font-semibold">
-              <Icon name="pin" class="text-brand-700" />
+          <div class="md:pe-10" data-reveal style="--i:0">
+            <p class="flex items-center gap-2 text-sm text-slate-500">
+              <Icon name="pin" class="size-4 text-brand-600" />
               {t(locale, "contact.address")}
             </p>
-            <p class="mt-2 text-slate-600">{address}</p>
+            <p class="mt-3 text-lg font-light">{address}</p>
             {center.mapUrl && (
-              <a href={center.mapUrl} rel="noopener" target="_blank" class="mt-3 inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline">
+              <a href={center.mapUrl} rel="noopener" target="_blank" class="mt-4 inline-flex items-center gap-1 text-brand-700 underline-offset-4 hover:underline">
                 {t(locale, "contact.directions")}
                 <Icon name="arrow" class="size-4 rtl:rotate-180" />
               </a>
@@ -234,36 +343,40 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
       }
       {
         hours && (
-          <div class="rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
-            <p class="flex items-center gap-2 font-semibold">
-              <Icon name="clock" class="text-brand-700" />
+          <div class="md:px-10" data-reveal style="--i:1">
+            <p class="flex items-center gap-2 text-sm text-slate-500">
+              <Icon name="clock" class="size-4 text-brand-600" />
               {t(locale, "contact.hours")}
             </p>
-            <p class="mt-2 whitespace-pre-line text-slate-600">{hours}</p>
+            <p class="mt-3 whitespace-pre-line text-lg font-light">{hours}</p>
           </div>
         )
       }
-      <div class="rounded-2xl bg-surface p-5 ring-1 ring-slate-200">
-        <p class="flex items-center gap-2 font-semibold">
-          <Icon name="chat" class="text-brand-700" />
+      <div class="md:ps-10" data-reveal style="--i:2">
+        <p class="flex items-center gap-2 text-sm text-slate-500">
+          <Icon name="chat" class="size-4 text-brand-600" />
           {t(locale, "footer.contact")}
         </p>
-        <div class="mt-3 flex flex-col gap-2">
+        <div class="mt-4 flex flex-col gap-2">
           {
             whatsapp && (
-              <a href={whatsapp} rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white">
+              <a href={whatsapp} rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 font-medium text-white">
                 <Icon name="whatsapp" />
                 {t(locale, "contact.whatsapp")}
-                <span dir="ltr" class="ms-auto text-sm font-normal">{center.whatsappPhone}</span>
+                <span dir="ltr" class="ms-auto text-sm font-normal">
+                  {center.whatsappPhone}
+                </span>
               </a>
             )
           }
           {
             center.phone && (
-              <a href={`tel:${center.phone}`} class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50">
+              <a href={`tel:${center.phone}`} class="inline-flex items-center gap-2 rounded-full px-5 py-3 text-slate-800 ring-1 ring-slate-300 transition hover:ring-brand-400">
                 <Icon name="phone" class="text-brand-700" />
                 {t(locale, "contact.call")}
-                <span dir="ltr" class="ms-auto text-sm font-normal">{center.phone}</span>
+                <span dir="ltr" class="ms-auto text-sm">
+                  {center.phone}
+                </span>
               </a>
             )
           }
@@ -275,14 +388,18 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60");
   <!-- ============ Final call to action ============ -->
   {
     active && (
-      <section class="mx-auto max-w-6xl px-4">
-        <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand-800 px-6 py-10 text-white sm:flex-row sm:items-center sm:px-10">
-          <div>
-            <h2 class="text-2xl font-bold">{t(locale, "cta.title")}</h2>
-            <p class="mt-1 text-brand-100">{t(locale, "cta.text")}</p>
-          </div>
-          <a href={`/${locale}/book`} class="rounded-xl bg-surface px-6 py-3.5 font-semibold text-brand-800 hover:bg-brand-50">
+      <section class="mx-auto max-w-6xl px-4" data-reveal>
+        <div class="relative overflow-hidden rounded-[2rem] bg-brand-800 px-8 py-14 text-white sm:px-14">
+          <div class="arch pointer-events-none absolute -bottom-24 end-10 hidden h-72 w-56 border border-white/15 sm:block" aria-hidden="true" />
+          <div class="arch pointer-events-none absolute -bottom-32 end-24 hidden h-72 w-56 border border-white/10 sm:block" aria-hidden="true" />
+          <h2 class="relative text-3xl font-light">{t(locale, "cta.title")}</h2>
+          <p class="relative mt-2 max-w-md text-white/75">{t(locale, "cta.text")}</p>
+          <a
+            href={`/${locale}/book`}
+            class="relative mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-medium text-[var(--color-brand-800)] transition hover:bg-brand-50"
+          >
             {t(locale, "hero.book")}
+            <Icon name="arrow" class="size-4 rtl:rotate-180" />
           </a>
         </div>
       </section>

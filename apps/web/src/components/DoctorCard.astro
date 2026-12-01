@@ -2,7 +2,6 @@
 import type { Locale } from "@mc/shared";
 import { formatPrice, pick, t } from "../i18n";
 import type { PublicDoctor, PublicSpecialty } from "../lib/api";
-import Avatar from "./DoctorAvatar.astro";
 
 interface Props {
   locale: Locale;
@@ -14,37 +13,56 @@ const { locale, doctor, specialties, currency } = Astro.props;
 const name = pick(locale, doctor.nameAr, doctor.nameEn);
 const spec = specialties.find((s) => s.id === doctor.primarySpecialtyId);
 const visit = doctor.services.find((s) => s.bookingType === "visit") ?? doctor.services[0];
+const initial = name.replace(/^(د\.|Dr\.?)\s*/i, "").trim().charAt(0);
+const profile = `/${locale}/doctors/${doctor.slug}`;
 ---
 
-<article class="flex flex-col rounded-2xl bg-surface p-5 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-brand-200">
-  <a href={`/${locale}/doctors/${doctor.slug}`} class="flex items-center gap-4">
-    <Avatar url={doctor.photoUrl} name={name} size="size-20" />
-    <div class="min-w-0">
-      <h3 class="truncate text-lg font-semibold">{name}</h3>
-      {spec && <p class="text-sm font-medium text-brand-700">{pick(locale, spec.nameAr, spec.nameEn)}</p>}
-      {pick(locale, doctor.titleAr, doctor.titleEn) && <p class="line-clamp-2 text-sm text-slate-500">{pick(locale, doctor.titleAr, doctor.titleEn)}</p>}
-    </div>
+<!-- Doctor portrait in the arch frame, used in the home carousel and in doctor lists. -->
+<article class="group flex h-full flex-col">
+  <a href={profile} class="arch relative block aspect-[4/5] overflow-hidden bg-brand-50 ring-1 ring-slate-200" tabindex="-1" aria-hidden="true">
+    {
+      doctor.photoUrl ? (
+        <img
+          src={doctor.photoUrl}
+          alt=""
+          class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <span class="flex size-full items-center justify-center text-7xl font-extralight text-brand-300 transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+          {initial}
+        </span>
+      )
+    }
   </a>
-  <div class="mt-4 flex flex-1 items-end justify-between gap-3">
-    {
-      visit ? (
-        <p class="text-sm text-slate-600">
-          {t(locale, `booking.${visit.bookingType}`)} · <span class="font-semibold text-slate-900">{formatPrice(locale, visit.price, currency)}</span>
-        </p>
-      ) : (
-        <span />
-      )
-    }
-    {
-      doctor.services.length > 0 ? (
-        <a href={`/${locale}/book/${doctor.slug}`} class="rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
-          {t(locale, "doctors.book")}
-        </a>
-      ) : (
-        <a href={`/${locale}/doctors/${doctor.slug}`} class="rounded-xl px-4 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
-          {t(locale, "doctors.profile")}
-        </a>
-      )
-    }
+  <div class="flex flex-1 flex-col gap-0 pt-5 [&>div:last-child]:mt-4">
+    <h3 class="text-lg font-normal text-accent-900">
+      <a href={profile} class="hover:text-brand-700">{name}</a>
+    </h3>
+    {spec && <p class="mt-0.5 text-sm text-brand-700">{pick(locale, spec.nameAr, spec.nameEn)}</p>}
+    {pick(locale, doctor.titleAr, doctor.titleEn) && <p class="mt-1 line-clamp-1 text-sm text-slate-500">{pick(locale, doctor.titleAr, doctor.titleEn)}</p>}
+    <div class="mt-auto flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
+      {
+        visit ? (
+          <p class="text-sm text-slate-600">
+            {t(locale, `booking.${visit.bookingType}`)} <span class="text-slate-900">{formatPrice(locale, visit.price, currency)}</span>
+          </p>
+        ) : (
+          <span />
+        )
+      }
+      {
+        doctor.services.length > 0 ? (
+          <a href={`/${locale}/book/${doctor.slug}`} class="rounded-full bg-brand-700 px-4 py-1.5 text-sm text-white transition hover:bg-brand-800">
+            {t(locale, "doctors.book")}
+          </a>
+        ) : (
+          <a href={profile} class="rounded-full px-4 py-1.5 text-sm text-brand-700 ring-1 ring-brand-200 hover:ring-brand-400">
+            {t(locale, "doctors.profile")}
+          </a>
+        )
+      }
+    </div>
   </div>
 </article>

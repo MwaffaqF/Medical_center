@@ -15,6 +15,9 @@ export type Center = {
   showNameWithLogo: boolean;
   taglineAr: string | null;
   taglineEn: string | null;
+  gallery: { url: string; captionAr: string | null; captionEn: string | null }[];
+  statsYears: number | null;
+  statsPatients: number | null;
   phone: string | null;
   whatsappPhone: string | null;
   addressAr: string | null;

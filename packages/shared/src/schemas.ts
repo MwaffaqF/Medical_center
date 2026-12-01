@@ -163,8 +163,26 @@ export const centerSettingsSchema = z
     showNameWithLogo: z.boolean(),
     taglineAr: optionalText(120),
     taglineEn: optionalText(120),
+    statsYears: z.number().int().min(1).max(200).nullable(),
+    statsPatients: z.number().int().min(1).max(10_000_000).nullable(),
   })
   .partial();
+
+/** Website photo slider (spec §11.10). */
+export const GALLERY_MAX = 8;
+export type GalleryItem = { url: string; captionAr: string | null; captionEn: string | null };
+export const galleryUpdateSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        url: z.string().startsWith("/api/media/"),
+        captionAr: optionalText(120),
+        captionEn: optionalText(120),
+      }),
+    )
+    .max(GALLERY_MAX),
+});
+export type GalleryUpdateInput = z.input<typeof galleryUpdateSchema>;
 export type CenterSettingsInput = z.input<typeof centerSettingsSchema>;
 
 export const templatesUpdateSchema = z.object({

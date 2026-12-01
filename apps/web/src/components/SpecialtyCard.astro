@@ -11,17 +11,23 @@ interface Props {
 }
 const { locale, specialty } = Astro.props;
 const count = doctorCount(locale, specialty.doctorCount);
+const description = pick(locale, specialty.descriptionAr, specialty.descriptionEn);
 ---
 
+<!-- A row in a list: the icon sits in a small arch, the arrow moves on hover. -->
 <a
   href={`/${locale}/specialties/${specialty.slug}`}
-  class="group flex items-center gap-4 rounded-2xl bg-surface p-4 ring-1 ring-slate-200 transition hover:shadow-md hover:ring-brand-200"
+  class="group flex items-center gap-5 border-b border-slate-200 py-6 transition-colors hover:border-brand-300"
 >
-  <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-700 group-hover:text-white">
-    <Icon name={specialtyIcon(specialty) as never} class="size-6" />
+  <span class="arch flex h-14 w-11 shrink-0 items-center justify-center text-brand-700 ring-1 ring-brand-200 transition group-hover:bg-brand-700 group-hover:text-white group-hover:ring-brand-700">
+    <Icon name={specialtyIcon(specialty) as never} class="size-5" />
   </span>
-  <span class="min-w-0">
-    <span class="block truncate font-semibold">{pick(locale, specialty.nameAr, specialty.nameEn)}</span>
-    <span class="block text-sm text-slate-500">{count}</span>
+  <span class="min-w-0 flex-1">
+    <span class="block text-xl font-light text-accent-900 transition-colors group-hover:text-brand-700 sm:text-2xl">
+      {pick(locale, specialty.nameAr, specialty.nameEn)}
+    </span>
+    {description && <span class="mt-1 line-clamp-1 block text-sm text-slate-500">{description}</span>}
   </span>
+  <span class="hidden shrink-0 text-sm text-slate-500 sm:block">{count}</span>
+  <Icon name="arrow" class="size-4 shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-brand-700 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
 </a>

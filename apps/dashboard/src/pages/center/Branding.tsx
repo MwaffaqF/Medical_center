@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
-import { HEX_COLOR, isLightColor } from "@mc/shared";
+import { GALLERY_MAX, HEX_COLOR, isLightColor } from "@mc/shared";
 import { api } from "../../api";
 import { useI18n } from "../../i18n";
 import { resizeImage } from "../../image";
@@ -30,6 +30,8 @@ export function BrandingPage() {
             <ImageSlot kind="cover" label={t("branding.cover")} hint={t("branding.coverHint")} url={center.coverUrl} maxSize={1600} wide />
           </div>
         </Card>
+        <GalleryCard key={`g-${center.gallery.map((g) => g.url).join()}`} center={center} />
+        <NumbersCard key={`n-${center.id}`} center={center} />
       </div>
     </>
   );
@@ -243,5 +245,153 @@ function ImageSlot({
       </div>
       {err && <p className="mt-2 text-sm text-red-600">{errorText(err).message}</p>}
     </div>
+  );
+}
+
+/** Website photo slider: add, caption, reorder and remove (saved together). */
+function GalleryCard({ center }: { center: Center }) {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const errorText = useErrorText();
+  const [flash, setFlash] = useFlash();
+  const [items, setItems] = useState(center.gallery);
+  const input = useRef<HTMLInputElement>(null);
+  const dirty = JSON.stringify(items) !== JSON.stringify(center.gallery);
+
+  const add = useMutation({
+    mutationFn: async (files: File[]) => {
+      let last: Center["gallery"] = items;
+      for (const f of files) last = (await api.center.addGalleryPhoto(await resizeImage(f, 1600))).gallery;
+      return last;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+  const save = useMutation({
+    mutationFn: () => api.center.updateGallery(items),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: KEY });
+      setFlash(t("common.saved"));
+    },
+  });
+  const move = (i: number, d: number) =>
+    setItems((list) => {
+      const next = [...list];
+      const [x] = next.splice(i, 1);
+      next.splice(i + d, 0, x!);
+      return next;
+    });
+  const edit = (i: number, patch: Partial<Center["gallery"][number]>) => setItems((list) => list.map((g, j) => (j === i ? { ...g, ...patch } : g)));
+  const err = add.error ?? save.error;
+
+  return (
+    <Card title={t("branding.gallery")}>
+      <p className="-mt-2 mb-4 max-w-2xl text-sm text-slate-600">{t("branding.galleryHint", { n: GALLERY_MAX })}</p>
+      {items.length === 0 ? (
+        <p className="mb-4 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">{t("branding.galleryEmpty")}</p>
+      ) : (
+        <ol className="mb-4 space-y-3">
+          {items.map((g, i) => (
+            <li key={g.url} className="flex flex-wrap items-start gap-3 rounded-xl p-2 ring-1 ring-slate-200">
+              <img src={g.url} alt="" className="aspect-[4/3] w-32 shrink-0 rounded-lg object-cover" />
+              <div className="grid min-w-48 flex-1 gap-2 sm:grid-cols-2">
+                <TextField label={t("branding.captionAr")} optional maxLength={120} value={g.captionAr ?? ""} onChange={(e) => edit(i, { captionAr: e.target.value || null })} />
+                <TextField
+                  label={t("branding.captionEn")}
+                  optional
+                  dir="ltr"
+                  maxLength={120}
+                  value={g.captionEn ?? ""}
+                  onChange={(e) => edit(i, { captionEn: e.target.value || null })}
+                />
+              </div>
+              <div className="flex gap-1 self-center">
+                <Button variant="secondary" aria-label={t("branding.moveUp")} disabled={i === 0} onClick={() => move(i, -1)}>
+                  ↑
+                </Button>
+                <Button variant="secondary" aria-label={t("branding.moveDown")} disabled={i === items.length - 1} onClick={() => move(i, 1)}>
+                  ↓
+                </Button>
+                <Button variant="danger" onClick={() => setItems((list) => list.filter((_, j) => j !== i))}>
+                  {t("branding.remove")}
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept="image/png,image/jpeg,image/webp"
+        className="sr-only"
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []).slice(0, GALLERY_MAX - center.gallery.length);
+          if (files.length) add.mutate(files);
+          e.target.value = "";
+        }}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" busy={add.isPending} disabled={dirty || center.gallery.length >= GALLERY_MAX} onClick={() => input.current?.click()}>
+          + {t("branding.addPhotos")}
+        </Button>
+        <Button disabled={!dirty} busy={save.isPending} onClick={() => save.mutate()}>
+          {t("common.save")}
+        </Button>
+        {dirty && <span className="text-sm text-amber-700">{t("branding.unsaved")}</span>}
+        {flash && <span className="text-sm text-emerald-700">{flash}</span>}
+      </div>
+      {err && <p className="mt-2 text-sm text-red-600">{errorText(err).message}</p>}
+    </Card>
+  );
+}
+
+/** Optional figures shown on the website. Only real numbers. */
+function NumbersCard({ center }: { center: Center }) {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const errorText = useErrorText();
+  const [flash, setFlash] = useFlash();
+  const [years, setYears] = useState(center.statsYears?.toString() ?? "");
+  const [patients, setPatients] = useState(center.statsPatients?.toString() ?? "");
+  const save = useMutation({
+    mutationFn: () => api.center.updateSettings({ statsYears: years ? Number(years) : null, statsPatients: patients ? Number(patients) : null }),
+    onSuccess: (data) => {
+      qc.setQueryData(KEY, data);
+      setFlash(t("common.saved"));
+    },
+  });
+  const err = save.error ? errorText(save.error) : null;
+  return (
+    <Card title={t("branding.numbers")}>
+      <p className="-mt-2 mb-4 max-w-2xl text-sm text-slate-600">{t("branding.numbersHint")}</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+        className="space-y-4"
+      >
+        <Grid2>
+          <TextField label={t("branding.statsYears")} optional type="number" min={1} max={200} value={years} onChange={(e) => setYears(e.target.value)} error={err?.fields.statsYears} />
+          <TextField
+            label={t("branding.statsPatients")}
+            optional
+            type="number"
+            min={1}
+            value={patients}
+            onChange={(e) => setPatients(e.target.value)}
+            error={err?.fields.statsPatients}
+          />
+        </Grid2>
+        {err?.message && <Alert>{err.message}</Alert>}
+        <div className="flex items-center gap-3">
+          <Button type="submit" busy={save.isPending}>
+            {t("common.save")}
+          </Button>
+          {flash && <span className="text-sm text-emerald-700">{flash}</span>}
+        </div>
+      </form>
+    </Card>
   );
 }

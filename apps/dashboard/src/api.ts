@@ -76,8 +76,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 const get = <T>(path: string) => request<T>(path);
 const send = <T>(method: string, path: string, body: unknown = {}) =>
   request<T>(path, { method, body: JSON.stringify(body) });
-const upload = <T>(path: string, file: Blob) =>
-  request<T>(path, { method: "PUT", body: file, headers: { "content-type": file.type } });
+const upload = <T>(path: string, file: Blob, method = "PUT") =>
+  request<T>(path, { method, body: file, headers: { "content-type": file.type } });
 
 export const api = {
   // auth
@@ -117,6 +117,8 @@ export const api = {
     uploadLogo: (file: Blob) => upload<{ logoUrl: string }>("/center/logo", file),
     uploadImage: (kind: "logo" | "logo-dark" | "cover", file: Blob) => upload<{ url: string }>(`/center/images/${kind}`, file),
     removeImage: (kind: "logo" | "logo-dark" | "cover") => send<{ ok: true }>("DELETE", `/center/images/${kind}`),
+    addGalleryPhoto: (file: Blob) => upload<{ gallery: Center["gallery"] }>("/center/gallery", file, "POST"),
+    updateGallery: (items: Center["gallery"]) => send<{ gallery: Center["gallery"] }>("PUT", "/center/gallery", { items }),
     templates: () => get<{ templates: MessageTemplate[] }>("/center/templates"),
     updateTemplates: (input: TemplatesUpdateInput) => send<{ templates: MessageTemplate[] }>("PUT", "/center/templates", input),
     users: () => get<{ users: StaffUser[] }>("/center/users"),
