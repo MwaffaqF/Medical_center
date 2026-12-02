@@ -444,5 +444,11 @@
   "branding.statsYears": "سنوات الخبرة",
   "branding.statsPatients": "عدد المرضى المعالَجين",
   "error.gallery_full": "المعرض ممتلئ. احذف صورة أولاً.",
-  "error.unknown_photo": "لم تعد إحدى الصور في المعرض. حدّث الصفحة."
+  "error.unknown_photo": "لم تعد إحدى الصور في المعرض. حدّث الصفحة.",
+  "alert.newBooking": "حجز جديد من الموقع",
+  "alert.newRequest": "طلب حجز جديد",
+  "alert.requestsWaiting": "طلبات جديدة بانتظار الرد: {n}",
+  "alert.open": "فتح",
+  "alert.soundOn": "صوت الحجوزات الجديدة: مفعّل",
+  "alert.soundOff": "صوت الحجوزات الجديدة: متوقف"
 }

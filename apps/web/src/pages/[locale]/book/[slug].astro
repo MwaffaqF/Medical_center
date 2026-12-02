@@ -21,6 +21,8 @@ const config = {
   locale,
   doctorId: doctor.id,
   doctorName: name,
+  centerName: pick(locale, site.center.nameAr, site.center.nameEn),
+  centerAddress: pick(locale, site.center.addressAr, site.center.addressEn),
   currency: site.center.currency,
   timeZone: site.center.timezone,
   today,
@@ -218,11 +220,21 @@ Astro.response.headers.set("Cache-Control", "no-store");
         <p class="mt-3 text-sm text-slate-500">{t(locale, "book.keepReference")}</p>
       </div>
       <div class="mx-auto mt-6 flex max-w-sm flex-col gap-3">
-        <a id="done-whatsapp" hidden rel="noopener" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 font-semibold text-white">
+        <a id="done-whatsapp" hidden rel="noopener" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 font-semibold text-white">
           <Icon name="whatsapp" />
           {t(locale, "book.whatsappUs")}
         </a>
-        <a href={`/${locale}/book`} class="rounded-xl px-6 py-3.5 font-semibold text-brand-700 ring-1 ring-brand-200">{t(locale, "book.again")}</a>
+        <!-- Add to calendar: a calendar file (phones' own calendar apps) and a Google Calendar link. -->
+        <div id="done-calendar" hidden class="grid grid-cols-2 gap-2">
+          <a id="done-ics" class="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-brand-700 ring-1 ring-brand-200 hover:ring-brand-400">
+            <Icon name="calendar" class="size-4" />
+            {t(locale, "book.addCalendar")}
+          </a>
+          <a id="done-gcal" target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-full px-4 py-3 text-sm font-medium text-brand-700 ring-1 ring-brand-200 hover:ring-brand-400">
+            {t(locale, "book.googleCalendar")}
+          </a>
+        </div>
+        <a href={`/${locale}/book`} class="rounded-full px-6 py-3.5 font-semibold text-brand-700 ring-1 ring-brand-200">{t(locale, "book.again")}</a>
       </div>
     </section>
   </div>

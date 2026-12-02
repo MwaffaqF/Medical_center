@@ -7,6 +7,8 @@ type Config = {
   locale: "ar" | "en";
   doctorId: string;
   doctorName: string;
+  centerName: string;
+  centerAddress: string;
   currency: string;
   timeZone: string;
   today: string;
@@ -273,8 +275,9 @@ export function initBooking(root: HTMLElement) {
       startAt: state.slot.startAt,
     });
     if (result.ok) {
-      const b = (result.data as { booking: { referenceCode: string; startAt: number; bookingType: string } }).booking;
+      const b = (result.data as { booking: { referenceCode: string; startAt: number; endAt: number; bookingType: string } }).booking;
       showDone("book.doneTitle", "book.doneText", b.referenceCode, `${fmt.longDate.format(noonUtc(state.date!))} · ${fmt.time.format(new Date(b.startAt))}`);
+      offerCalendar(b.referenceCode, b.startAt, b.endAt);
       return;
     }
     resetTurnstile(details);
@@ -329,6 +332,45 @@ export function initBooking(root: HTMLElement) {
       wa.hidden = false;
     }
     done.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /** "Add to my calendar": an .ics file with a reminder 2 hours before, and a Google Calendar link. */
+  function offerCalendar(ref: string, startAt: number, endAt: number) {
+    const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const title = msg("book.calendarTitle", { type: msg(`booking.${state.bookingType}`), doctor: cfg.doctorName }) + ` · ${cfg.centerName}`;
+    const details = msg("book.calendarDetails", { ref });
+    const esc = (v: string) => v.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Medical Center//Booking//EN",
+      "BEGIN:VEVENT",
+      `UID:${ref}@${location.host}`,
+      `DTSTAMP:${stamp(Date.now())}`,
+      `DTSTART:${stamp(startAt)}`,
+      `DTEND:${stamp(endAt)}`,
+      `SUMMARY:${esc(title)}`,
+      `DESCRIPTION:${esc(details)}`,
+      ...(cfg.centerAddress ? [`LOCATION:${esc(cfg.centerAddress)}`] : []),
+      "BEGIN:VALARM",
+      "TRIGGER:-PT2H",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${esc(title)}`,
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const file = $<HTMLAnchorElement>("#done-ics");
+    file.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    file.download = `appointment-${ref}.ics`;
+    const g = new URL("https://calendar.google.com/calendar/render");
+    g.searchParams.set("action", "TEMPLATE");
+    g.searchParams.set("text", title);
+    g.searchParams.set("dates", `${stamp(startAt)}/${stamp(endAt)}`);
+    g.searchParams.set("details", details);
+    if (cfg.centerAddress) g.searchParams.set("location", cfg.centerAddress);
+    $<HTMLAnchorElement>("#done-gcal").href = g.toString();
+    $("#done-calendar").hidden = false;
   }
 
   // ------------------------------------------------------------ navigation between parts

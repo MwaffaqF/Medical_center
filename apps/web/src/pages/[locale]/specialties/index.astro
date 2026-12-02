@@ -9,7 +9,8 @@ import { localeParam } from "../../../lib/page";
 const locale = localeParam(Astro.params.locale);
 if (!locale) return Astro.rewrite("/404");
 const site = await getSite();
-Astro.response.headers.set("Cache-Control", "public, max-age=60");
+// Browsers always ask again (pages are light); the center data behind them is cached for a few seconds.
+Astro.response.headers.set("Cache-Control", "no-cache");
 ---
 
 <Base locale={locale} site={site} title={t(locale, "specialties.title")} description={t(locale, "specialties.subtitle")}>

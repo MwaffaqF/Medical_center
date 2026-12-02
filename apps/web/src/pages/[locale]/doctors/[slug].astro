@@ -26,7 +26,18 @@ const languages = doctor.languages.map((l) => {
   }
 });
 const canBook = site.center.status === "active" && doctor.services.length > 0;
-Astro.response.headers.set("Cache-Control", "public, max-age=60");
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "Physician",
+  name,
+  description: title || undefined,
+  image: doctor.photoUrl ? new URL(doctor.photoUrl, Astro.url).toString() : undefined,
+  url: new URL(Astro.url.pathname, Astro.url).toString(),
+  knowsLanguage: doctor.languages.length ? doctor.languages : undefined,
+  worksFor: { "@type": "MedicalOrganization", name: pick(locale, site.center.nameAr, site.center.nameEn), url: new URL(`/${locale}/`, Astro.url).toString() },
+};
+// Browsers always ask again (pages are light); the center data behind them is cached for a few seconds.
+Astro.response.headers.set("Cache-Control", "no-cache");
 
 // Structured data for search engines.
 const jsonLd = {
@@ -40,6 +51,7 @@ const jsonLd = {
 ---
 
 <Base locale={locale} site={site} title={name} description={title || bio.slice(0, 150) || undefined}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(structured)} />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <section class="bg-gradient-to-b from-brand-50 to-surface">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-12 text-center sm:flex-row sm:text-start">

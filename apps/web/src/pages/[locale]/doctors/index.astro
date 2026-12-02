@@ -18,7 +18,8 @@ const doctors = site.doctors.filter(
   (d) => (!specialty || d.specialtyIds.includes(specialty.id)) && (gender !== "male" && gender !== "female" ? true : d.gender === gender),
 );
 const selectClass = "w-full rounded-xl border border-slate-300 bg-surface px-3 py-2.5 text-base";
-Astro.response.headers.set("Cache-Control", "public, max-age=60");
+// Browsers always ask again (pages are light); the center data behind them is cached for a few seconds.
+Astro.response.headers.set("Cache-Control", "no-cache");
 ---
 
 <Base locale={locale} site={site} title={t(locale, "doctors.title")} description={t(locale, "doctors.subtitle")}>

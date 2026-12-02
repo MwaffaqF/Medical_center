@@ -38,6 +38,9 @@ const brandCss = brandRules(center.brandPrimary, center.brandSecondary);
 const themeColor = center.brandPrimary ? brandScale(center.brandPrimary)[700] : "#0f766e";
 const showName = !center.logoUrl || center.showNameWithLogo !== false;
 const site_url = Astro.site ?? Astro.url;
+// Preview image when a link is shared (WhatsApp, Facebook…): the cover, the first slider photo, or the logo.
+const shareImagePath = center.coverUrl ?? center.gallery?.[0]?.url ?? center.logoUrl;
+const shareImage = shareImagePath ? new URL(shareImagePath, site_url).toString() : null;
 ---
 
 <!doctype html>
@@ -60,6 +63,15 @@ const site_url = Astro.site ?? Astro.url;
     <meta property="og:description" content={metaDescription} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={locale === "ar" ? "ar_SY" : "en_GB"} />
+    <meta property="og:site_name" content={centerName} />
+    {
+      shareImage && (
+        <>
+          <meta property="og:image" content={shareImage} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
     <link rel="icon" href={center.logoUrl ?? "/icon.svg"} />
     <link rel="canonical" href={new URL(Astro.url.pathname, site_url)} />
     <link rel="alternate" hreflang={locale} href={new URL(Astro.url.pathname, site_url)} />
@@ -307,5 +319,11 @@ const site_url = Astro.site ?? Astro.url;
     <script>
       import "../scripts/site.ts";
     </script>
+    <!-- Cloudflare Web Analytics (when configured): visitor counts without cookies or personal data. -->
+    {
+      webEnv.WEB_ANALYTICS_TOKEN && (
+        <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: webEnv.WEB_ANALYTICS_TOKEN })} />
+      )
+    }
   </body>
 </html>
