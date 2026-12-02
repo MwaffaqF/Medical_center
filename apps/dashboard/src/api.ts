@@ -27,6 +27,7 @@ import type {
   Appointment,
   AppointmentDetail,
   BookingRequest,
+  NotificationItem,
   Patient,
   PatientDetail,
   TodayResponse,
@@ -175,6 +176,8 @@ export const api = {
       send<{ request: BookingRequest }>("PATCH", `/center/requests/${id}`, { status }),
     requestMessage: (id: string) => send<WhatsAppMessage>("POST", `/center/requests/${id}/messages`),
 
+    notifications: () => get<{ items: NotificationItem[]; unread: number }>("/center/notifications"),
+    markNotificationsSeen: () => send<{ ok: true }>("POST", "/center/notifications/seen"),
     patients: (q: string) => get<{ patients: Patient[] }>(`/center/patients?q=${encodeURIComponent(q)}`),
     patient: (id: string) => get<PatientDetail>(`/center/patients/${id}`),
     createPatient: (input: NewPatientInput) => send<{ patient: Patient }>("POST", "/center/patients", input),

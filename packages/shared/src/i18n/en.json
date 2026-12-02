@@ -447,8 +447,19 @@
   "error.unknown_photo": "A photo is no longer in the slider. Refresh the page.",
   "alert.newBooking": "New online booking",
   "alert.newRequest": "New booking request",
-  "alert.requestsWaiting": "{n} new requests waiting",
   "alert.open": "Open",
-  "alert.soundOn": "Sound for new bookings: on",
-  "alert.soundOff": "Sound for new bookings: off"
+  "notif.title": "Notifications",
+  "notif.titleCount": "Notifications, {n} unread",
+  "notif.intro": "Online bookings and booking requests from the last 30 days.",
+  "notif.empty": "No notifications in the last 30 days.",
+  "notif.seeAll": "See all notifications",
+  "notif.sound": "Sound",
+  "notif.filter.all": "All",
+  "notif.filter.booking": "Online bookings",
+  "notif.filter.request": "Booking requests",
+  "patients.sharesPhone": "Shares phone ({n})",
+  "patients.samePhoneTitle": "Same phone number",
+  "patients.samePhoneIntro": "These patients are registered with the same phone, often family members. If one is the same person registered twice, merge the records.",
+  "patients.likelySame": "Probably the same person",
+  "patients.mergeInto": "Merge into {name}"
 }

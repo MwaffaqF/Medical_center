@@ -64,63 +64,142 @@ export function initBooking(root: HTMLElement) {
   const done = $("#done");
   const slotAlert = $("#slot-alert");
 
-  // ------------------------------------------------------------ slots
+  // ------------------------------------------------------------ month calendar
+  // Every day of the month is shown (week starting Saturday). Days with free times can be chosen;
+  // closed or fully booked days are greyed out. One month is loaded at a time.
+  const lastDate = addDaysIso(cfg.today, cfg.maxAdvanceDays);
+  let month = cfg.today.slice(0, 7); // "YYYY-MM"
+  const monthCache = new Map<string, Day[]>();
+
+  function addDaysIso(date: string, n: number) {
+    const d = noonUtc(date);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  const monthStart = (m: string) => `${m}-01`;
+  const monthEnd = (m: string) => {
+    const [y, mo] = m.split("-").map(Number) as [number, number];
+    return new Date(Date.UTC(y, mo, 0, 12)).toISOString().slice(0, 10);
+  };
+  const shiftMonth = (m: string, n: number) => {
+    const [y, mo] = m.split("-").map(Number) as [number, number];
+    return new Date(Date.UTC(y, mo - 1 + n, 1, 12)).toISOString().slice(0, 7);
+  };
+  const daysBetween = (a: string, b: string) => Math.round((noonUtc(b).getTime() - noonUtc(a).getTime()) / 86_400_000);
+
   async function loadSlots() {
+    monthCache.clear();
+    month = state.date && state.date >= cfg.today ? state.date.slice(0, 7) : cfg.today.slice(0, 7);
+    await showMonth(month, state.date);
+  }
+
+  async function showMonth(m: string, keep: string | null = null) {
     const seq = ++state.loadSeq;
+    month = m;
     state.date = null;
     state.slot = null;
-    datesEl.replaceChildren();
     timeStep.hidden = true;
     details.hidden = true;
     datesStatus.hidden = false;
     datesStatus.textContent = msg("book.loading");
-    const days = Math.min(31, cfg.maxAdvanceDays + 1);
     try {
-      const res = await fetch(`/api/public/doctors/${cfg.doctorId}/slots?bookingType=${state.bookingType}&from=${cfg.today}&days=${days}`);
+      let days = monthCache.get(m);
+      if (!days) {
+        const from = monthStart(m) < cfg.today ? cfg.today : monthStart(m);
+        const to = monthEnd(m) > lastDate ? lastDate : monthEnd(m);
+        days = [];
+        if (from <= to) {
+          const res = await fetch(`/api/public/doctors/${cfg.doctorId}/slots?bookingType=${state.bookingType}&from=${from}&days=${daysBetween(from, to) + 1}`);
+          if (!res.ok) throw new Error(String(res.status));
+          days = ((await res.json()) as { days: Day[] }).days;
+        }
+        monthCache.set(m, days);
+      }
       if (seq !== state.loadSeq) return;
-      if (!res.ok) throw new Error(String(res.status));
-      const body = (await res.json()) as { days: Day[] };
-      state.days = body.days.filter((d) => d.slots.length);
-      renderDates();
+      state.days = days.filter((d) => d.slots.length);
+      renderMonth();
+      const pick = keep && state.days.some((d) => d.date === keep) ? keep : state.days[0]?.date;
+      if (pick) selectDate(pick);
     } catch {
       if (seq !== state.loadSeq) return;
       datesStatus.textContent = msg("book.error.network");
     }
   }
 
-  function renderDates() {
-    if (!state.days.length) {
-      datesStatus.textContent = msg("book.noTimes");
-      return;
+  function renderMonth() {
+    const free = new Set(state.days.map((d) => d.date));
+    const monthName = new Intl.DateTimeFormat(tag, { month: "long", year: "numeric", timeZone: "UTC" }).format(noonUtc(monthStart(month)));
+    const canPrev = month > cfg.today.slice(0, 7);
+    const canNext = monthStart(shiftMonth(month, 1)) <= lastDate;
+
+    const nav = document.createElement("div");
+    nav.className = "mb-3 flex items-center justify-between gap-2";
+    const arrow = (dir: -1 | 1, enabled: boolean) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.disabled = !enabled;
+      b.setAttribute("aria-label", msg(dir < 0 ? "book.prevMonth" : "book.nextMonth"));
+      b.className = "flex size-10 items-center justify-center rounded-full ring-1 ring-slate-300 transition hover:ring-brand-400 disabled:opacity-30";
+      b.innerHTML = `<svg viewBox="0 0 24 24" class="size-4 ${dir < 0 ? "rotate-180 rtl:rotate-0" : "rtl:rotate-180"}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+      b.addEventListener("click", () => void showMonth(shiftMonth(month, dir)));
+      return b;
+    };
+    const title = document.createElement("p");
+    title.className = "text-base font-medium";
+    title.textContent = monthName;
+    nav.append(arrow(-1, canPrev), title, arrow(1, canNext));
+
+    const grid = document.createElement("div");
+    grid.className = "grid grid-cols-7 gap-1 text-center";
+    // Week starts on Saturday (spec §19.1). 2026-11-28 was a Saturday: use it to name the weekdays.
+    for (let i = 0; i < 7; i++) {
+      const h = document.createElement("span");
+      h.className = "pb-1 text-xs text-slate-500";
+      h.textContent = fmt.weekday.format(noonUtc(addDaysIso("2026-11-28", i)));
+      grid.append(h);
     }
-    datesStatus.hidden = true;
-    datesEl.replaceChildren(
-      ...state.days.map((d) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.dataset.date = d.date;
-        b.className =
-          "flex min-w-20 shrink-0 snap-start flex-col items-center rounded-2xl px-3 py-3 ring-1 ring-slate-200 transition aria-pressed:bg-brand-700 aria-pressed:text-white aria-pressed:ring-brand-700";
-        b.setAttribute("aria-pressed", "false");
-        const wd = document.createElement("span");
-        wd.className = "text-xs font-medium opacity-80";
-        wd.textContent = fmt.weekday.format(noonUtc(d.date));
-        const dm = document.createElement("span");
-        dm.className = "text-base font-bold";
-        dm.textContent = fmt.dayMonth.format(noonUtc(d.date));
-        b.append(wd, dm);
-        b.addEventListener("click", () => selectDate(d.date));
-        return b;
-      }),
-    );
-    selectDate(state.days[0]!.date);
+    const first = monthStart(month);
+    const lead = (noonUtc(first).getUTCDay() + 1) % 7; // Saturday = 0
+    for (let i = 0; i < lead; i++) grid.append(document.createElement("span"));
+    const last = monthEnd(month);
+    for (let d = first; d <= last; d = addDaysIso(d, 1)) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.date = d;
+      b.textContent = fmt.number.format(Number(d.slice(8)));
+      const available = free.has(d);
+      const inWindow = d >= cfg.today && d <= lastDate;
+      b.disabled = !available;
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", `${fmt.longDate.format(noonUtc(d))}${available ? "" : ` (${msg("book.legendNone")})`}`);
+      b.className = available
+        ? "relative aspect-square rounded-full text-base font-medium text-slate-900 ring-1 ring-brand-200 transition hover:ring-brand-500 aria-pressed:bg-brand-700 aria-pressed:text-white aria-pressed:ring-brand-700"
+        : `aspect-square rounded-full text-base ${inWindow ? "text-slate-400 line-through decoration-slate-300" : "text-slate-300"}`;
+      if (d === cfg.today) b.classList.add("font-bold");
+      b.addEventListener("click", () => selectDate(d));
+      grid.append(b);
+    }
+
+    const legend = document.createElement("p");
+    legend.className = "mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500";
+    legend.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-full ring-1 ring-brand-300"></span></span><span class="inline-flex items-center gap-1.5"><span class="text-slate-400 line-through">12</span></span>`;
+    legend.children[0]!.append(msg("book.legendFree"));
+    legend.children[1]!.append(msg("book.legendNone"));
+
+    datesEl.replaceChildren(nav, grid, legend);
+    if (state.days.length) {
+      datesStatus.hidden = true;
+    } else {
+      datesStatus.hidden = false;
+      datesStatus.textContent = canNext ? msg("book.noTimesMonth", { month: monthName }) : msg("book.noTimes");
+    }
   }
 
   function selectDate(date: string) {
     state.date = date;
     state.slot = null;
     details.hidden = true;
-    for (const b of datesEl.querySelectorAll<HTMLButtonElement>("button")) b.setAttribute("aria-pressed", String(b.dataset.date === date));
+    for (const b of datesEl.querySelectorAll<HTMLButtonElement>("button[data-date]")) b.setAttribute("aria-pressed", String(b.dataset.date === date));
     const day = state.days.find((d) => d.date === date);
     timeStep.hidden = false;
     if (!day?.slots.length) {

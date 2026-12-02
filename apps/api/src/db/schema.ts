@@ -103,6 +103,8 @@ export const users = sqliteTable(
     totpLastStep: integer("totp_last_step"),
     /** Set when an admin created the account or reset its password; user must choose a new one. */
     mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(false),
+    /** When this person last opened the notifications (online bookings and requests after it are unread). */
+    notificationsSeenAt: integer("notifications_seen_at", { mode: "timestamp_ms" }),
     lastLoginAt: integer("last_login_at", { mode: "timestamp_ms" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

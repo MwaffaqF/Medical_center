@@ -1,6 +1,6 @@
 import { and, desc, eq, like, or, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
-import { mergePatientsSchema, newPatientSchema, patientsQuerySchema, patientUpdateSchema } from "@mc/shared";
+import { bestNameMatch, isSamePerson, mergePatientsSchema, newPatientSchema, patientsQuerySchema, patientUpdateSchema } from "@mc/shared";
 import { appointments, bookingRequests, patients } from "../../db/schema";
 import type { AppEnv } from "../../env";
 import { audit } from "../../lib/audit";
@@ -17,6 +17,8 @@ const stats = {
   total: sql<number>`(select count(*) from appointments a where a.patient_id = "patients"."id")`,
   completed: sql<number>`(select count(*) from appointments a where a.patient_id = "patients"."id" and a.status = 'completed')`,
   noShow: sql<number>`(select count(*) from appointments a where a.patient_id = "patients"."id" and a.status = 'no_show')`,
+  /** Other patients registered with the same phone (family members, or duplicates to merge). */
+  samePhone: sql<number>`(select count(*) from patients o where o.center_id = "patients"."center_id" and o.phone = "patients"."phone" and o.id <> "patients"."id")`,
 };
 
 /** Patients (spec §11.6). Administrative data only — never medical information. */
@@ -37,7 +39,7 @@ export const patientRoutes = new Hono<AppEnv>()
       .where(and(eq(patients.centerId, centerOf(c)), filter))
       .orderBy(desc(patients.updatedAt))
       .limit(30);
-    return c.json({ patients: rows.map((r) => ({ ...r.patient, total: r.total, completed: r.completed, noShow: r.noShow })) });
+    return c.json({ patients: rows.map((r) => ({ ...r.patient, total: r.total, completed: r.completed, noShow: r.noShow, samePhone: r.samePhone })) });
   })
 
   .get("/:id", requireAuth(), async (c) => {
@@ -48,15 +50,24 @@ export const patientRoutes = new Hono<AppEnv>()
       listAppointments(db, eq(appointments.patientId, p.id), "recent", 100),
       db.query.bookingRequests.findMany({ where: eq(bookingRequests.patientId, p.id), orderBy: desc(bookingRequests.createdAt), limit: 20 }),
     ]);
-    return c.json({ patient: { ...p, ...row }, appointments: history, requests });
+    const samePhone = await db
+      .select({ id: patients.id, fullName: patients.fullName })
+      .from(patients)
+      .where(and(eq(patients.centerId, p.centerId), eq(patients.phone, p.phone), sql`${patients.id} <> ${p.id}`));
+    return c.json({
+      patient: { ...p, ...row },
+      appointments: history,
+      requests,
+      // With a similarity score so the screen can suggest a merge for likely duplicates.
+      samePhone: samePhone.map((o) => ({ ...o, likelySame: isSamePerson(o.fullName, p.fullName) })),
+    });
   })
 
   .post("/", reception, validate("json", newPatientSchema), async (c) => {
     const db = c.get("db");
     const input = c.req.valid("json");
-    const existing = await db.query.patients.findFirst({
-      where: and(eq(patients.centerId, centerOf(c)), eq(patients.phone, input.phone), sql`lower(${patients.fullName}) = lower(${input.fullName})`),
-    });
+    const samePhone = await db.query.patients.findMany({ where: and(eq(patients.centerId, centerOf(c)), eq(patients.phone, input.phone)) });
+    const existing = bestNameMatch(samePhone, input.fullName);
     if (existing) return c.json({ error: { code: "patient_exists" }, patient: existing }, 409);
     const [patient] = await db
       .insert(patients)

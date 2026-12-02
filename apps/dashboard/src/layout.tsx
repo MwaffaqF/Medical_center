@@ -5,7 +5,7 @@ import type { MessageKey, SessionUser } from "@mc/shared";
 import { api } from "./api";
 import { useRefreshSession, useSetMe } from "./auth";
 import { LanguageSwitch, useI18n } from "./i18n";
-import { NewBookingAlerts, SoundSwitch } from "./alerts";
+import { NotificationBell } from "./alerts";
 import { BrandStyle, ThemeSwitch } from "./theme";
 
 type NavItem = { to: string; label: MessageKey; end?: boolean };
@@ -114,7 +114,7 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
           </div>
           <div className="flex items-center gap-1">
             <span className="hidden text-sm text-slate-500 sm:inline">{user.name}</span>
-            {reception && <SoundSwitch />}
+            {reception && <NotificationBell />}
             <ThemeSwitch />
             <LanguageSwitch />
             <button type="button" onClick={logout} className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100">
@@ -145,7 +145,6 @@ export function AppShell({ user, children }: { user: SessionUser; children: Reac
           </ul>
         </nav>
         <main className="min-w-0 flex-1">{children}</main>
-        {reception && <NewBookingAlerts />}
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { appointmentRoutes } from "./routes/center/appointments";
 import { availabilityRoutes } from "./routes/center/availability";
+import { notificationRoutes } from "./routes/center/notifications";
 import { patientRoutes } from "./routes/center/patients";
 import { requestRoutes } from "./routes/center/requests";
 import { doctorRoutes } from "./routes/center/doctors";
@@ -53,6 +54,7 @@ app.route("/center/availability", availabilityRoutes);
 app.route("/center/appointments", appointmentRoutes);
 app.route("/center/requests", requestRoutes);
 app.route("/center/patients", patientRoutes);
+app.route("/center/notifications", notificationRoutes);
 
 app.notFound((c) => c.json({ error: { code: "not_found" } }, 404));
 

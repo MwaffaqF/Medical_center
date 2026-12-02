@@ -153,12 +153,17 @@ describe("online booking", () => {
     expect(error.fields).toMatchObject({ fullName: "required", phone: "invalid_phone", consent: "consent_required" });
   });
 
-  it("reuses the same patient for the same phone and name, and keeps family members separate", async () => {
-    const { center, doctor, date } = await publishedCenter();
+  it("reuses the same patient for the same phone and a similar name, and keeps family members separate", async () => {
+    const { center, doctor, date, cookie } = await publishedCenter();
+    await call("/api/center/availability", { method: "POST", cookie, body: json({ doctorId: doctor.id, date: future(4), startTime: "16:00", endTime: "17:00" }) });
     const url = `/api/public/${center.slug}/bookings`;
-    await call(url, { method: "POST", body: json(booking(doctor.id, date, "16:00")) });
-    await call(url, { method: "POST", body: json(booking(doctor.id, date, "16:20", { fullName: "ahmad  al-khatib" })) });
-    await call(url, { method: "POST", body: json(booking(doctor.id, date, "16:40", { fullName: "Lama Al-Khatib" })) });
+    const ip = { "cf-connecting-ip": "198.51.100.42" };
+    await call(url, { method: "POST", headers: ip, body: json(booking(doctor.id, date, "16:00", { phone: "0933 555 777" })) });
+    await call(url, { method: "POST", headers: ip, body: json(booking(doctor.id, date, "16:20", { fullName: "ahmad  al-khatib", phone: "0933 555 777" })) });
+    // A typo in the name, with the same phone: still the same patient.
+    const typo = await call(url, { method: "POST", headers: ip, body: json(booking(doctor.id, future(4), "16:00", { fullName: "Ahmed Al-Khatib", phone: "0933 555 777" })) });
+    expect(typo.status).toBe(201);
+    await call(url, { method: "POST", headers: ip, body: json(booking(doctor.id, date, "16:40", { fullName: "Lama Al-Khatib", phone: "0933 555 777" })) });
     const rows = await db().query.patients.findMany({ where: eq(patients.centerId, center.id) });
     expect(rows.map((p) => p.fullName).sort()).toEqual(["Ahmad Al-Khatib", "Lama Al-Khatib"]);
   });
