@@ -233,6 +233,10 @@ Login with email and password. The dashboard is fully bilingual, and each staff 
 - **Today's agenda** across all doctors (time, patient, doctor, type, status), with quick actions: check in, mark paid, complete, no-show.
 - Filters: doctor, status.
 
+### 11.1a Notifications
+- Online bookings and booking requests from the last 30 days, in a bell menu in the header (unread count) and on a Notifications page. "Read" is per person and follows them across devices.
+- A new one plays a soft sound (switchable per device), shows a notice, and puts the unread count in the browser tab title.
+
 ### 11.2 Calendar
 - Day view with doctors as columns; week view for a single doctor.
 - Shows availability sessions as background blocks and appointments as cards coloured by status.
@@ -258,6 +262,7 @@ Login with email and password. The dashboard is fully bilingual, and each staff 
 - **Convert to appointment** (opens the new-appointment form pre-filled), **Mark contacted**, **Decline**, **Send WhatsApp**.
 
 ### 11.6 Patients
+- **Same patient across bookings:** the phone number is the main key. A booking with a known phone joins the existing patient when the name is close enough (typos, spacing, Arabic letter variants such as أ/ا or ة/ه, a shorter or longer form of the name, with the first names matching). A clearly different name on the same phone is a new patient (e.g. a parent booking for a child), marked "shares phone" with a one-click merge for the manager when it is the same person after all.
 - Search by name or phone. Profile with contact details, preferred language and administrative notes.
 - Appointment history with status counts (completed, no-shows).
 - Merge duplicates (manager only).

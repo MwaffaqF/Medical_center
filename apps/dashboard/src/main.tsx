@@ -17,6 +17,7 @@ import { AvailabilityPage } from "./pages/center/Availability";
 import { CalendarPage } from "./pages/center/Calendar";
 import { DoctorEditPage } from "./pages/center/DoctorEdit";
 import { DoctorsPage } from "./pages/center/Doctors";
+import { NotificationsPage } from "./pages/center/Notifications";
 import { NewAppointmentPage } from "./pages/center/NewAppointment";
 import { PatientPage, PatientsPage } from "./pages/center/Patients";
 import { RequestsPage } from "./pages/center/Requests";
@@ -74,6 +75,7 @@ function AppRoutes({ user }: { user: SessionUser }) {
           <Route path="/availability" element={<AvailabilityPage />} />
           <Route path="/appointments/new" element={<NewAppointmentPage />} />
           <Route path="/requests" element={<RequestsPage user={user} />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/patients" element={<PatientsPage />} />
           <Route path="/patients/:id" element={<PatientPage user={user} />} />
         </>

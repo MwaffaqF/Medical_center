@@ -5,7 +5,7 @@ import type { Locale, SessionUser } from "@mc/shared";
 import { api } from "../../api";
 import { useI18n } from "../../i18n";
 import { Phone, RECEPTION, StatusBadge, useInvalidateReception, useWhen } from "../../reception";
-import type { Patient } from "../../types";
+import type { Patient, PatientDetail } from "../../types";
 import {
   Alert,
   Badge,
@@ -72,7 +72,7 @@ export function PatientsPage() {
   );
 }
 
-function Counts({ patient: p }: { patient: Pick<Patient, "total" | "completed" | "noShow"> }) {
+function Counts({ patient: p }: { patient: Pick<Patient, "total" | "completed" | "noShow"> & { samePhone?: number } }) {
   const { t } = useI18n();
   return (
     <div className="flex flex-wrap gap-1">
@@ -87,6 +87,7 @@ function Counts({ patient: p }: { patient: Pick<Patient, "total" | "completed" |
           {t("patients.noShows")}: {p.noShow}
         </Badge>
       )}
+      {!!p.samePhone && <Badge tone="amber">{t("patients.sharesPhone", { n: p.samePhone })}</Badge>}
     </div>
   );
 }
@@ -110,7 +111,7 @@ export function PatientPage({ user }: { user: SessionUser }) {
       </>
     );
   }
-  const { patient, appointments, requests } = detail.data;
+  const { patient, appointments, requests, samePhone } = detail.data;
 
   return (
     <>
@@ -170,6 +171,8 @@ export function PatientPage({ user }: { user: SessionUser }) {
             </ul>
           </Card>
         )}
+
+        {samePhone.length > 0 && <SamePhoneCard patient={patient} others={samePhone} canMerge={canMerge} />}
 
         {canMerge && (
           <Card title={t("patients.merge")}>
@@ -287,6 +290,48 @@ const toForm = (p: Pick<Patient, "fullName" | "phone" | "preferredLocale" | "gen
   dateOfBirth: p.dateOfBirth ?? "",
   notes: p.notes ?? "",
 });
+
+/** Other patients with the same phone: family members, or the same person registered twice. */
+function SamePhoneCard({ patient, others, canMerge }: { patient: Patient; others: PatientDetail["samePhone"]; canMerge: boolean }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const errorText = useErrorText();
+  const invalidate = useInvalidateReception();
+  const merge = useMutation({
+    mutationFn: (intoId: string) => api.reception.mergePatient(patient.id, intoId),
+    onSuccess: async ({ patientId }) => {
+      await invalidate();
+      navigate(`/patients/${patientId}`, { replace: true });
+    },
+  });
+  return (
+    <Card title={t("patients.samePhoneTitle")}>
+      <p className="-mt-2 mb-3 text-sm text-slate-600">{t("patients.samePhoneIntro")}</p>
+      <ul className="divide-y divide-slate-100">
+        {others.map((o) => (
+          <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span className="flex flex-wrap items-center gap-2">
+              <Link to={`/patients/${o.id}`} className="font-medium text-brand-700 hover:underline">
+                {o.fullName}
+              </Link>
+              {o.likelySame && <Badge tone="amber">{t("patients.likelySame")}</Badge>}
+            </span>
+            {canMerge && (
+              <Button
+                variant={o.likelySame ? "primary" : "secondary"}
+                disabled={merge.isPending}
+                onClick={() => window.confirm(t("patients.mergeConfirm", { from: patient.fullName, into: o.fullName })) && merge.mutate(o.id)}
+              >
+                {t("patients.mergeInto", { name: o.fullName })}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {merge.error && <Alert>{errorText(merge.error).message}</Alert>}
+    </Card>
+  );
+}
 
 function MergeModal({ patient, onClose }: { patient: Patient; onClose: () => void }) {
   const { t } = useI18n();

@@ -220,12 +220,29 @@ export type Patient = {
   total: number;
   completed: number;
   noShow: number;
+  /** Other patients registered with the same phone number. */
+  samePhone: number;
 };
 
 export type PatientDetail = {
   patient: Patient;
   appointments: Appointment[];
   requests: Omit<BookingRequest, "patient" | "doctor" | "lastMessageAt">[];
+  samePhone: { id: string; fullName: string; likelySame: boolean }[];
 };
 
 export type WhatsAppMessage = { text: string; url: string; locale: Locale };
+
+export type NotificationItem = {
+  kind: "booking" | "request";
+  id: string;
+  at: number;
+  unread: boolean;
+  status: string;
+  referenceCode: string;
+  patientName: string;
+  doctorNameAr: string;
+  doctorNameEn: string;
+  startAt: number | null;
+  preferredDate: string | null;
+};

@@ -1,11 +1,14 @@
-import { and, eq, sql } from "drizzle-orm";
-import type { Locale, Source } from "@mc/shared";
+import { and, eq } from "drizzle-orm";
+import { bestNameMatch, type Locale, type Source } from "@mc/shared";
 import type { Database } from "../db/client";
 import { appointments, patients } from "../db/schema";
 
 /**
- * Finds the patient with this phone AND name in the center, or creates one.
- * One phone can belong to several family members (spec §5), so the phone alone is not an identity.
+ * Finds the patient for a booking, or creates one (spec §5).
+ * The phone number is the main key; among the patients with that phone, the one whose
+ * name is close enough (typos, spacing, Arabic letter variants, shorter/longer form) is
+ * the same person. A clearly different name is a new patient sharing the phone
+ * (e.g. a parent booking for a child); reception sees them as sharing the phone.
  */
 export async function findOrCreatePatient(
   db: Database,
@@ -13,13 +16,8 @@ export async function findOrCreatePatient(
   input: { fullName: string; phone: string; preferredLocale: Locale; source: Source },
 ) {
   const name = input.fullName.trim().replace(/\s+/g, " ");
-  const existing = await db.query.patients.findFirst({
-    where: and(
-      eq(patients.centerId, centerId),
-      eq(patients.phone, input.phone),
-      sql`lower(${patients.fullName}) = lower(${name})`,
-    ),
-  });
+  const samePhone = await db.query.patients.findMany({ where: and(eq(patients.centerId, centerId), eq(patients.phone, input.phone)) });
+  const existing = bestNameMatch(samePhone, name);
   if (existing) return existing;
   const [created] = await db
     .insert(patients)

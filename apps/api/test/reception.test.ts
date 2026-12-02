@@ -279,3 +279,29 @@ describe("patients", () => {
     expect(again.status).toBe(409);
   });
 });
+
+describe("notifications", () => {
+  it("lists online bookings and requests, with unread counts per person", async () => {
+    const { center, manager, cookie, doctorId, date } = await setup();
+    const ip = { "cf-connecting-ip": "203.0.113.90" };
+    const patient = { fullName: "Online Patient", phone: "0933 222 444", preferredLocale: "en", consent: true };
+    await call(`/api/public/${center.slug}/bookings`, {
+      method: "POST",
+      headers: ip,
+      body: json({ doctorId, bookingType: "visit", startAt: at(date, "16:00"), ...patient }),
+    });
+    await call(`/api/public/${center.slug}/requests`, { method: "POST", headers: ip, body: json({ doctorId, bookingType: "visit", ...patient }) });
+    // A booking made by reception is not a notification.
+    await book(cookie, { doctorId, bookingType: "visit", startAt: at(date, "17:00"), source: "phone", newPatient: newPatient() });
+
+    type N = { items: { kind: string; patientName: string; unread: boolean }[]; unread: number };
+    const list = (await (await call("/api/center/notifications", { cookie })).json()) as N;
+    expect(list.items.map((n) => n.kind).sort()).toEqual(["booking", "request"]);
+    expect(list.unread).toBe(2);
+
+    await call("/api/center/notifications/seen", { method: "POST", cookie, body: "{}" });
+    expect(((await (await call("/api/center/notifications", { cookie })).json()) as N).unread).toBe(0);
+    // Read status is per person: the manager still has both unread.
+    expect(((await (await call("/api/center/notifications", { cookie: manager })).json()) as N).unread).toBe(2);
+  });
+});

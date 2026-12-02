@@ -1,15 +1,26 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { api } from "./api";
 import { useI18n } from "./i18n";
 import { RECEPTION, useWhen } from "./reception";
+import type { NotificationItem } from "./types";
 
 /**
- * New-booking alerts for reception (online bookings and booking requests):
- * a soft chime, a notice with a link, and the waiting count in the browser tab title.
- * Checks every 30 seconds, also while the tab is in the background.
+ * Notifications for reception and managers: online bookings and booking requests.
+ * - The bell in the header shows the unread count and the latest ones; opening it marks them read.
+ * - A new one plays a soft chime (if sound is on) and shows a notice; the tab title shows the unread count.
+ * - Everything from the last 30 days is on the Notifications page.
+ * Checked every 30 seconds, also while the tab is in the background.
  */
+
+export const NOTIFICATIONS = [RECEPTION, "notifications"];
+
+export function useNotifications() {
+  return useQuery({ queryKey: NOTIFICATIONS, queryFn: api.reception.notifications, refetchInterval: 30_000, refetchIntervalInBackground: true });
+}
+
+// ---------------------------------------------------------------- sound
 
 const SOUND_KEY = "mc.sound";
 const listeners = new Set<() => void>();
@@ -28,7 +39,7 @@ function setSound(on: boolean) {
   }
   listeners.forEach((l) => l());
 }
-export function useSoundOn() {
+function useSoundOn() {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -73,114 +84,197 @@ function chime() {
   });
 }
 
-type Notice = { id: string; kind: "booking" | "request"; text: string; to: string };
+// ---------------------------------------------------------------- shared helpers
 
-export function NewBookingAlerts() {
-  const { t, pick } = useI18n();
+export function notificationLink(n: NotificationItem) {
+  return n.kind === "booking" ? `/appointments/${n.id}` : `/requests?tab=${n.status === "new" || n.status === "contacted" ? n.status : "new"}`;
+}
+
+export function useNotificationText() {
+  const { t, pick, locale } = useI18n();
   const when = useWhen();
+  const rel = new Intl.RelativeTimeFormat(locale === "ar" ? "ar-SY-u-nu-latn" : "en-GB", { numeric: "auto" });
+  return {
+    title: (n: NotificationItem) => t(n.kind === "booking" ? "alert.newBooking" : "alert.newRequest"),
+    detail: (n: NotificationItem) =>
+      [
+        n.patientName,
+        pick(n.doctorNameAr, n.doctorNameEn),
+        n.startAt ? when.dayTime(n.startAt) : n.preferredDate ? when.shortDate(n.preferredDate) : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    ago: (at: number) => {
+      const s = Math.round((at - Date.now()) / 1000);
+      if (s > -60) return rel.format(0, "minute");
+      if (s > -3600) return rel.format(Math.round(s / 60), "minute");
+      if (s > -86400) return rel.format(Math.round(s / 3600), "hour");
+      return rel.format(Math.round(s / 86400), "day");
+    },
+  };
+}
+
+// ---------------------------------------------------------------- header bell
+
+export function NotificationBell() {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const text = useNotificationText();
+  const notifications = useNotifications();
   const sound = useSoundOn();
-  const today = useQuery({
-    queryKey: [RECEPTION, "today"],
-    queryFn: api.reception.today,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: true,
-  });
-  const known = useRef<{ ids: Set<string>; requests: number } | null>(null);
-  const [notices, setNotices] = useState<Notice[]>([]);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const unread = notifications.data?.unread ?? 0;
+  const seen = useMutation({ mutationFn: api.reception.markNotificationsSeen, onSuccess: () => qc.invalidateQueries({ queryKey: NOTIFICATIONS }) });
 
+  // New items since the last check: chime and a notice.
+  const known = useRef<Set<string> | null>(null);
+  const [notices, setNotices] = useState<NotificationItem[]>([]);
   useEffect(() => {
-    const data = today.data;
-    if (!data) return;
-    const ids = new Set(data.pending.map((a) => a.id));
+    const items = notifications.data?.items;
+    if (!items) return;
+    const ids = new Set(items.map((n) => `${n.kind}:${n.id}`));
     const prev = known.current;
-    known.current = { ids, requests: data.newRequests };
+    known.current = ids;
     if (!prev) return; // first load: nothing is "new"
-    const fresh: Notice[] = data.pending
-      .filter((a) => !prev.ids.has(a.id))
-      .map((a) => ({
-        id: a.id,
-        kind: "booking",
-        text: `${a.patient.fullName} · ${pick(a.doctor.nameAr, a.doctor.nameEn)} · ${when.dayTime(a.startAt)}`,
-        to: `/appointments/${a.id}`,
-      }));
-    if (data.newRequests > prev.requests) {
-      fresh.push({ id: `req-${Date.now()}`, kind: "request", text: t("alert.requestsWaiting", { n: data.newRequests }), to: "/requests" });
-    }
+    const fresh = items.filter((n) => !prev.has(`${n.kind}:${n.id}`));
     if (!fresh.length) return;
-    if (sound) chime();
-    setNotices((list) => [...fresh, ...list].slice(0, 4));
-  }, [today.data, sound, pick, when, t]);
-
-  // Waiting count in the tab title, so it shows while staff work in another tab.
-  const waiting = (today.data?.pending.length ?? 0) + (today.data?.newRequests ?? 0);
-  useEffect(() => {
-    const base = document.title.replace(/^\(\d+\)\s/, "");
-    document.title = waiting > 0 ? `(${waiting}) ${base}` : base;
-  }, [waiting]);
-
-  // Notices close by themselves after a while.
+    if (soundOn()) chime();
+    void qc.invalidateQueries({ queryKey: [RECEPTION, "today"] });
+    setNotices((list) => [...fresh, ...list].slice(0, 3));
+  }, [notifications.data, qc]);
   useEffect(() => {
     if (!notices.length) return;
     const timer = window.setTimeout(() => setNotices((list) => list.slice(0, -1)), 20_000);
     return () => window.clearTimeout(timer);
   }, [notices]);
 
-  if (!notices.length) return null;
-  return (
-    <div className="fixed bottom-4 end-4 z-40 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" role="status" aria-live="polite">
-      {notices.map((n) => (
-        <div key={n.id} className="rounded-2xl bg-surface p-4 shadow-lg ring-1 ring-slate-200">
-          <div className="flex items-start gap-3">
-            <span className="mt-1 size-2.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">{t(n.kind === "booking" ? "alert.newBooking" : "alert.newRequest")}</p>
-              <p className="mt-0.5 truncate text-sm text-slate-600">{n.text}</p>
-              <Link
-                to={n.to}
-                onClick={() => setNotices((list) => list.filter((x) => x.id !== n.id))}
-                className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline"
-              >
-                {t("alert.open")}
-              </Link>
-            </div>
-            <button
-              type="button"
-              aria-label={t("common.close")}
-              onClick={() => setNotices((list) => list.filter((x) => x.id !== n.id))}
-              className="rounded-md px-1.5 text-slate-400 hover:text-slate-700"
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+  // Unread count in the tab title, so it shows while staff work in another tab.
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\)\s/, "");
+    document.title = unread > 0 ? `(${unread}) ${base}` : base;
+  }, [unread]);
 
-/** Header button: sound alerts on / off (per device). */
-export function SoundSwitch() {
-  const { t } = useI18n();
-  const on = useSoundOn();
-  const label = t(on ? "alert.soundOn" : "alert.soundOff");
+  // Close the panel on an outside click or Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  function toggle() {
+    unlockAudio();
+    const next = !open;
+    setOpen(next);
+    if (next && unread > 0) seen.mutate();
+  }
+  const go = (n: NotificationItem) => {
+    setOpen(false);
+    setNotices((list) => list.filter((x) => x !== n));
+    navigate(notificationLink(n));
+  };
+  const items = notifications.data?.items ?? [];
+
   return (
-    <button
-      type="button"
-      onClick={() => {
-        unlockAudio();
-        setSound(!on);
-        if (!on) setTimeout(chime, 50);
-      }}
-      title={label}
-      aria-label={label}
-      aria-pressed={on}
-      className="rounded-md p-2 text-slate-600 hover:bg-slate-100"
-    >
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        {!on && <path d="M3 3l18 18" />}
-      </svg>
-    </button>
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-label={unread ? t("notif.titleCount", { n: unread }) : t("notif.title")}
+        title={t("notif.title")}
+        className="relative rounded-md p-2 text-slate-600 hover:bg-slate-100"
+      >
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </svg>
+        {unread > 0 && (
+          <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute end-0 top-full z-30 mt-2 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl bg-surface shadow-xl ring-1 ring-slate-200">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <p className="font-semibold">{t("notif.title")}</p>
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                checked={sound}
+                onChange={(e) => {
+                  setSound(e.target.checked);
+                  if (e.target.checked) setTimeout(chime, 50);
+                }}
+                className="accent-brand-700"
+              />
+              {t("notif.sound")}
+            </label>
+          </div>
+          {items.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-slate-500">{t("notif.empty")}</p>
+          ) : (
+            <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
+              {items.slice(0, 8).map((n) => (
+                <li key={`${n.kind}:${n.id}`}>
+                  <button type="button" onClick={() => go(n)} className="flex w-full items-start gap-3 px-4 py-3 text-start hover:bg-slate-50">
+                    <span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.unread ? "bg-red-500" : "bg-transparent"}`} aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{text.title(n)}</span>
+                      <span className="block truncate text-sm text-slate-600">{text.detail(n)}</span>
+                      <span className="block text-xs text-slate-400">{text.ago(n.at)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link
+            to="/notifications"
+            onClick={() => setOpen(false)}
+            className="block border-t border-slate-100 px-4 py-3 text-center text-sm font-semibold text-brand-700 hover:bg-slate-50"
+          >
+            {t("notif.seeAll")}
+          </Link>
+        </div>
+      )}
+
+      {/* Notices for new items, in the corner of the screen. */}
+      {notices.length > 0 && (
+        <div className="fixed bottom-4 end-4 z-40 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" role="status" aria-live="polite">
+          {notices.map((n) => (
+            <div key={`${n.kind}:${n.id}`} className="rounded-2xl bg-surface p-4 text-start shadow-lg ring-1 ring-slate-200">
+              <div className="flex items-start gap-3">
+                <span className="mt-1 size-2.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">{text.title(n)}</p>
+                  <p className="mt-0.5 truncate text-sm text-slate-600">{text.detail(n)}</p>
+                  <button type="button" onClick={() => go(n)} className="mt-2 text-sm font-semibold text-brand-700 hover:underline">
+                    {t("alert.open")}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t("common.close")}
+                  onClick={() => setNotices((list) => list.filter((x) => x !== n))}
+                  className="rounded-md px-1.5 text-slate-400 hover:text-slate-700"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

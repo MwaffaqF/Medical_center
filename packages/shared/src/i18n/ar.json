@@ -447,8 +447,19 @@
   "error.unknown_photo": "لم تعد إحدى الصور في المعرض. حدّث الصفحة.",
   "alert.newBooking": "حجز جديد من الموقع",
   "alert.newRequest": "طلب حجز جديد",
-  "alert.requestsWaiting": "طلبات جديدة بانتظار الرد: {n}",
   "alert.open": "فتح",
-  "alert.soundOn": "صوت الحجوزات الجديدة: مفعّل",
-  "alert.soundOff": "صوت الحجوزات الجديدة: متوقف"
+  "notif.title": "الإشعارات",
+  "notif.titleCount": "الإشعارات، غير المقروءة: {n}",
+  "notif.intro": "الحجوزات عبر الموقع وطلبات الحجز خلال آخر 30 يوماً.",
+  "notif.empty": "لا توجد إشعارات خلال آخر 30 يوماً.",
+  "notif.seeAll": "عرض كل الإشعارات",
+  "notif.sound": "الصوت",
+  "notif.filter.all": "الكل",
+  "notif.filter.booking": "حجوزات الموقع",
+  "notif.filter.request": "طلبات الحجز",
+  "patients.sharesPhone": "يشارك الرقم ({n})",
+  "patients.samePhoneTitle": "نفس رقم الهاتف",
+  "patients.samePhoneIntro": "هؤلاء المرضى مسجلون بنفس رقم الهاتف، غالباً أفراد من العائلة. إذا كان أحدهم نفس الشخص مسجلاً مرتين، ادمج السجلين.",
+  "patients.likelySame": "غالباً نفس الشخص",
+  "patients.mergeInto": "دمج في {name}"
 }
