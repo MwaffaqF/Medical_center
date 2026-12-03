@@ -3,6 +3,7 @@
 Booking and website platform for a multi-specialty medical center: Arabic and English, mobile-first, WhatsApp-friendly. Runs on Cloudflare (Free plan for the pilot).
 
 - [MVP Specification](docs/MVP-SPEC.md)
+- [Project status](docs/STATUS.md): where things stand, the test site, open decisions and next steps
 
 ## Structure
 
